@@ -10,7 +10,7 @@ import traceback
 import logging
 
 from app.core.config import settings
-from app.api.endpoints import pdfs, users, checkout
+from app.api.endpoints import pdfs, users, flow
 from app.db.database import init_db
 
 # Configure logging
