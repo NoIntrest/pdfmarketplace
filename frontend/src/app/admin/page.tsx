@@ -1,0 +1,532 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "../context/AuthContext";
+import Link from "next/link";
+
+type Category = {
+  id: number;
+  name: string;
+  slug: string;
+};
+
+export default function AdminPage() {
+  const { user, token, loading } = useAuth();
+  const router = useRouter();
+  
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [pdfs, setPdfs] = useState<any[]>([]);
+  const [isLoadingCats, setIsLoadingCats] = useState(true);
+
+  // Category Form State
+  const [catName, setCatName] = useState("");
+  const [catSlug, setCatSlug] = useState("");
+  const [catDesc, setCatDesc] = useState("");
+  const [catLoading, setCatLoading] = useState(false);
+  const [catMessage, setCatMessage] = useState("");
+
+  // PDF Form State
+  const [pdfTitle, setPdfTitle] = useState("");
+  const [pdfDesc, setPdfDesc] = useState("");
+  const [pdfPrice, setPdfPrice] = useState("0.00");
+  const [pdfCatId, setPdfCatId] = useState("");
+  const [pdfFile, setPdfFile] = useState<File | null>(null);
+  const [pdfThumb, setPdfThumb] = useState<File | null>(null);
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfMessage, setPdfMessage] = useState("");
+
+  // Edit PDF State
+  const [editingPdf, setEditingPdf] = useState<any>(null);
+  const [editTitle, setEditTitle] = useState("");
+  const [editDesc, setEditDesc] = useState("");
+  const [editPrice, setEditPrice] = useState("0.00");
+  const [editCatId, setEditCatId] = useState("");
+  const [editLoading, setEditLoading] = useState(false);
+  const [editMessage, setEditMessage] = useState("");
+
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
+
+  useEffect(() => {
+    if (!loading && (!user || user.role?.toLowerCase() !== "admin")) {
+      router.push("/");
+    }
+  }, [user, loading, router]);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [catsRes, pdfsRes] = await Promise.all([
+          fetch(`${API_BASE_URL}/pdfs/categories`),
+          fetch(`${API_BASE_URL}/pdfs/`)
+        ]);
+        if (catsRes.ok) {
+          setCategories(await catsRes.json());
+        }
+        if (pdfsRes.ok) {
+          setPdfs(await pdfsRes.json());
+        }
+      } catch (e) {
+        console.error("Failed to fetch data", e);
+      } finally {
+        setIsLoadingCats(false);
+      }
+    };
+    fetchData();
+  }, [API_BASE_URL]);
+
+  if (loading || !user || user.role?.toLowerCase() !== "admin") {
+    return <div className="min-h-screen flex items-center justify-center pt-24 text-gray-500 font-medium">Loading...</div>;
+  }
+
+  const handleCreateCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCatLoading(true);
+    setCatMessage("");
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/pdfs/categories`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          name: catName,
+          slug: catSlug,
+          description: catDesc || null
+        })
+      });
+
+      if (res.ok) {
+        setCatMessage("Category created successfully!");
+        setCatName("");
+        setCatSlug("");
+        setCatDesc("");
+        // refresh categories
+        const newCat = await res.json();
+        setCategories([...categories, newCat]);
+      } else {
+        const err = await res.json();
+        setCatMessage(`Error: ${err.detail || "Failed to create category"}`);
+      }
+    } catch (e) {
+      setCatMessage("An error occurred");
+    } finally {
+      setCatLoading(false);
+    }
+  };
+
+  const handleUploadPDF = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!pdfFile || !pdfCatId) {
+      setPdfMessage("Please select a file and a category.");
+      return;
+    }
+
+    setPdfLoading(true);
+    setPdfMessage("");
+
+    const formData = new FormData();
+    formData.append("title", pdfTitle);
+    if (pdfDesc) formData.append("description", pdfDesc);
+    formData.append("price", pdfPrice);
+    formData.append("categoryId", pdfCatId);
+    formData.append("pdf_file", pdfFile);
+    if (pdfThumb) formData.append("thumbnail_file", pdfThumb);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/pdfs/upload`, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        },
+        body: formData
+      });
+
+      if (res.ok) {
+        setPdfMessage("PDF uploaded successfully!");
+        setPdfTitle("");
+        setPdfDesc("");
+        setPdfPrice("0.00");
+        setPdfFile(null);
+        setPdfThumb(null);
+      } else {
+        const err = await res.json();
+        const errorMessage = Array.isArray(err.detail) 
+          ? err.detail.map((d: any) => d.msg).join(", ") 
+          : (err.detail || "Failed to upload PDF");
+        setPdfMessage(`Error: ${errorMessage}`);
+      }
+    } catch (e) {
+      setPdfMessage("An error occurred during upload");
+    } finally {
+      setPdfLoading(false);
+    }
+  };
+
+  const handleDeletePDF = async (id: string) => {
+    if (!window.confirm("Are you sure you want to permanently delete this PDF? This will also remove it from past buyers' libraries!")) return;
+    try {
+      const res = await fetch(`${API_BASE_URL}/pdfs/${id}`, {
+        method: "DELETE",
+        headers: {
+          "Authorization": `Bearer ${token}`
+        }
+      });
+      if (res.ok) {
+        setPdfs(pdfs.filter(p => p.id !== id));
+      } else {
+        alert("Failed to delete PDF");
+      }
+    } catch (e) {
+      alert("Error occurred while deleting PDF");
+    }
+  };
+
+  const handleEditClick = (pdf: any) => {
+    setEditingPdf(pdf);
+    setEditTitle(pdf.title);
+    setEditDesc(pdf.description || "");
+    setEditPrice(pdf.price.toString());
+    setEditCatId(pdf.categoryId);
+    setEditMessage("");
+  };
+
+  const handleEditSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEditMessage("");
+    setEditLoading(true);
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/pdfs/${editingPdf.id}`, {
+        method: "PATCH",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          title: editTitle,
+          description: editDesc,
+          price: parseFloat(editPrice),
+          categoryId: editCatId
+        })
+      });
+
+      if (res.ok) {
+        const updatedPdf = await res.json();
+        setPdfs(pdfs.map(p => p.id === updatedPdf.id ? updatedPdf : p));
+        setEditingPdf(null);
+      } else {
+        const err = await res.json();
+        setEditMessage(err.detail || "Failed to update PDF");
+      }
+    } catch (e) {
+      setEditMessage("An error occurred during update");
+    } finally {
+      setEditLoading(false);
+    }
+  };
+
+  return (
+    <main className="min-h-screen bg-[#fafafa] dark:bg-[#050505] text-gray-900 dark:text-white transition-colors py-32 px-6 relative overflow-hidden">
+      <div className="max-w-6xl mx-auto relative z-10">
+        <div className="mb-8">
+          <Link href="/" className="inline-flex items-center gap-2 font-bold text-[12px] uppercase tracking-[0.16em] text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition-colors">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
+              <path d="M19 12H5"></path>
+              <path d="M12 19l-7-7 7-7"></path>
+            </svg>
+            Back to Home
+          </Link>
+        </div>
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900 dark:text-white">Admin Dashboard</h1>
+        <p className="text-gray-600 dark:text-white/60 font-medium text-lg mb-12 max-w-2xl">
+          Manage your marketplace. Create categories and upload new high-fidelity PDFs.
+        </p>
+
+        <div className="grid md:grid-cols-2 gap-8">
+          
+          {/* Category Section */}
+          <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 shadow-sm p-8 rounded-[24px]">
+            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Create Category</h2>
+            {catMessage && (
+              <div className={`p-4 rounded-xl mb-6 text-sm font-semibold ${catMessage.includes("Error") ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-[#5ce1aa]/10 text-[#2ba374] border border-[#5ce1aa]/30'}`}>
+                {catMessage}
+              </div>
+            )}
+            <form onSubmit={handleCreateCategory} className="space-y-5">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Category Name</label>
+                <input 
+                  type="text" 
+                  value={catName}
+                  onChange={(e) => {
+                    setCatName(e.target.value);
+                    setCatSlug(e.target.value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''));
+                  }}
+                  className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors"
+                  placeholder="e.g. System Design"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Slug</label>
+                <input 
+                  type="text" 
+                  value={catSlug}
+                  onChange={(e) => setCatSlug(e.target.value)}
+                  className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors"
+                  placeholder="e.g. system-design"
+                  required
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Description (Optional)</label>
+                <textarea 
+                  value={catDesc}
+                  onChange={(e) => setCatDesc(e.target.value)}
+                  className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors min-h-[100px]"
+                  placeholder="Brief description of the category..."
+                />
+              </div>
+              <button 
+                type="submit" 
+                disabled={catLoading}
+                className="w-full rounded-xl bg-gray-900 dark:bg-white text-white dark:text-gray-900 font-bold py-3.5 px-4 hover:bg-gray-800 dark:hover:bg-gray-100 transition-colors disabled:opacity-50 shadow-md"
+              >
+                {catLoading ? "Creating..." : "Create Category"}
+              </button>
+            </form>
+          </div>
+
+          {/* PDF Upload Section */}
+          <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 shadow-sm p-8 rounded-[24px]">
+            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Upload PDF</h2>
+            {pdfMessage && (
+              <div className={`p-4 rounded-xl mb-6 text-sm font-semibold ${pdfMessage.includes("Error") ? 'bg-red-50 text-red-600 border border-red-200' : 'bg-[#5ce1aa]/10 text-[#2ba374] border border-[#5ce1aa]/30'}`}>
+                {pdfMessage}
+              </div>
+            )}
+            <form onSubmit={handleUploadPDF} className="space-y-5">
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Title</label>
+                <input 
+                  type="text" 
+                  value={pdfTitle}
+                  onChange={(e) => setPdfTitle(e.target.value)}
+                  className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors"
+                  placeholder="e.g. Advanced Kubernetes Networking"
+                  required
+                />
+              </div>
+              
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Category</label>
+                  <select
+                    value={pdfCatId}
+                    onChange={(e) => setPdfCatId(e.target.value)}
+                    className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors"
+                    required
+                  >
+                    <option value="" disabled>Select a category</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Price ($)</label>
+                  <input 
+                    type="number" 
+                    step="0.01"
+                    min="0"
+                    value={pdfPrice}
+                    onChange={(e) => setPdfPrice(e.target.value)}
+                    className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Description</label>
+                <textarea 
+                  value={pdfDesc}
+                  onChange={(e) => setPdfDesc(e.target.value)}
+                  className="w-full bg-white dark:bg-[#111111] border-2 border-gray-300 dark:border-white/20 rounded-xl px-4 py-3 text-gray-900 dark:text-white font-medium placeholder-gray-400 dark:placeholder-white/40 focus:outline-none focus:border-gray-500 dark:focus:border-white/40 transition-colors min-h-[80px]"
+                  placeholder="What is this document about?"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4">
+                <div className="p-4 border-2 border-dashed border-gray-300 dark:border-white/20 rounded-xl bg-gray-50 dark:bg-[#111111]">
+                  <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">PDF File *</label>
+                  <input 
+                    type="file" 
+                    accept=".pdf"
+                    onChange={(e) => setPdfFile(e.target.files?.[0] || null)}
+                    className="w-full text-sm text-gray-600 dark:text-white/60 font-medium file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-gray-200 dark:file:bg-white/10 file:text-gray-900 dark:file:text-white hover:file:bg-gray-300 dark:hover:file:bg-white/20 cursor-pointer"
+                    required
+                  />
+                </div>
+                
+                <div className="p-4 border-2 border-dashed border-gray-300 dark:border-white/20 rounded-xl bg-gray-50 dark:bg-[#111111]">
+                  <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Thumbnail Image (Optional)</label>
+                  <input 
+                    type="file" 
+                    accept="image/*"
+                    onChange={(e) => setPdfThumb(e.target.files?.[0] || null)}
+                    className="w-full text-sm text-gray-600 dark:text-white/60 font-medium file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-bold file:bg-gray-200 dark:file:bg-white/10 file:text-gray-900 dark:file:text-white hover:file:bg-gray-300 dark:hover:file:bg-white/20 cursor-pointer"
+                  />
+                </div>
+              </div>
+
+              <button 
+                type="submit" 
+                disabled={pdfLoading || isLoadingCats}
+                className="w-full rounded-xl bg-[#5ce1aa] text-white font-bold py-3.5 px-4 hover:bg-[#4bcc96] transition-colors disabled:opacity-50 mt-2 shadow-md"
+              >
+                {pdfLoading ? "Uploading..." : "Upload PDF"}
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        {/* Manage PDFs Section */}
+        <div className="mt-8 bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 shadow-sm p-8 rounded-[24px]">
+          <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Manage PDFs</h2>
+          {pdfs.length === 0 ? (
+            <p className="text-gray-500 dark:text-white/50 font-medium">No PDFs uploaded yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 font-bold text-xs uppercase tracking-wider">
+                    <th className="py-3 px-4">Title</th>
+                    <th className="py-3 px-4">Price</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pdfs.map((pdf) => (
+                    <tr key={pdf.id} className="border-b border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-[#111111] transition-colors group">
+                      <td className="py-4 px-4 text-gray-900 dark:text-white font-bold">{pdf.title}</td>
+                      <td className="py-4 px-4 text-gray-600 dark:text-white/60 font-semibold">${pdf.price.toFixed(2)}</td>
+                      <td className="py-4 px-4">
+                        <span className="bg-[#5ce1aa]/10 text-[#2ba374] border border-[#5ce1aa]/20 px-2 py-1 rounded text-[11px] uppercase tracking-wide font-bold">{pdf.status}</span>
+                      </td>
+                      <td className="py-4 px-4 text-right flex justify-end space-x-2 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+                        <button
+                          onClick={() => handleEditClick(pdf)}
+                          className="text-blue-500 hover:text-blue-700 font-bold text-[12px] uppercase tracking-wider px-3 py-1.5 rounded bg-blue-50 hover:bg-blue-100 transition-colors border border-blue-200"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          onClick={() => handleDeletePDF(pdf.id)}
+                          className="text-red-500 hover:text-red-700 font-bold text-[12px] uppercase tracking-wider px-3 py-1.5 rounded bg-red-50 hover:bg-red-100 transition-colors border border-red-200"
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Edit PDF Modal */}
+      {editingPdf && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white dark:bg-[#0a0a0a] rounded-[24px] p-8 w-full max-w-md border border-gray-200 dark:border-white/10 shadow-xl">
+            <h2 className="text-2xl font-bold mb-6 text-gray-900 dark:text-white">Edit PDF</h2>
+            
+            {editMessage && (
+              <div className="mb-6 p-4 rounded bg-red-50 text-red-600 text-sm font-medium">
+                {editMessage}
+              </div>
+            )}
+
+            <form onSubmit={handleEditSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Title</label>
+                <input
+                  type="text"
+                  value={editTitle}
+                  onChange={(e) => setEditTitle(e.target.value)}
+                  className="w-full bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-lg px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] focus:border-transparent transition-all"
+                  required
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Description</label>
+                <textarea
+                  value={editDesc}
+                  onChange={(e) => setEditDesc(e.target.value)}
+                  rows={3}
+                  className="w-full bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-lg px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] focus:border-transparent transition-all resize-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Category</label>
+                  <select
+                    value={editCatId}
+                    onChange={(e) => setEditCatId(e.target.value)}
+                    className="w-full bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-lg px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] focus:border-transparent transition-all"
+                    required
+                  >
+                    <option value="">Select</option>
+                    {categories.map((cat) => (
+                      <option key={cat.id} value={cat.id}>{cat.name}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Price ($)</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={editPrice}
+                    onChange={(e) => setEditPrice(e.target.value)}
+                    className="w-full bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-lg px-4 py-3 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] focus:border-transparent transition-all"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="flex space-x-4 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setEditingPdf(null)}
+                  className="flex-1 px-4 py-3 rounded-lg font-bold text-gray-900 dark:text-white bg-gray-100 dark:bg-white/10 hover:bg-gray-200 dark:hover:bg-white/20 transition-colors"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={editLoading}
+                  className="flex-1 px-4 py-3 rounded-lg font-bold text-[#0a0a0a] bg-[#5ce1aa] hover:bg-[#4bc28f] transition-colors disabled:opacity-50"
+                >
+                  {editLoading ? "Saving..." : "Save Changes"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}
