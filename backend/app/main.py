@@ -19,7 +19,7 @@ logging.basicConfig(stream=sys.stdout, level=logging.ERROR)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    await init_db()
+    # Skip init_db on serverless cold starts to prevent timeouts
     yield
 
 app = FastAPI(
