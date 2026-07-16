@@ -26,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [purchasedIds, setPurchasedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
+  const [backendError, setBackendError] = useState<string | null>(null);
 
   useEffect(() => {
     const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
@@ -40,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             if (xhr.status >= 200 && xhr.status < 300) {
               resolve(JSON.parse(xhr.responseText));
             } else {
-              reject(new Error(`HTTP ${xhr.status}`));
+              reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText}`));
             }
           };
           xhr.onerror = () => reject(new Error('Network error'));
@@ -71,8 +72,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           name: data.name,
           role: data.role
         };
-      } catch (e) {
+      } catch (e: any) {
         console.error("Failed to fetch backend user", e);
+        setBackendError(e.message || "Unknown backend error");
       }
       return {
         id: supabaseUser.id,
@@ -130,6 +132,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ token, user, purchasedIds, login, logout, loading }}>
+      {backendError && (
+        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, background: 'red', color: 'white', padding: '10px', zIndex: 9999, textAlign: 'center', fontWeight: 'bold' }}>
+          Backend Error: {backendError}
+        </div>
+      )}
       {children}
     </AuthContext.Provider>
   );
