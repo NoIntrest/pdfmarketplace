@@ -14,7 +14,8 @@ from app.api.endpoints import pdfs, users, checkout
 from app.db.database import init_db
 
 # Configure logging
-logging.basicConfig(filename='error.log', level=logging.ERROR)
+import sys
+logging.basicConfig(stream=sys.stdout, level=logging.ERROR)
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
@@ -30,8 +31,8 @@ app = FastAPI(
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
     import traceback
-    with open("500_error.log", "a") as f:
-        f.write(f"Unhandled Error on {request.url}:\n{traceback.format_exc()}\n")
+    import sys
+    print(f"Unhandled Error on {request.url}:\n{traceback.format_exc()}\n", file=sys.stderr)
     return JSONResponse(status_code=500, content={"detail": f"Internal Server Error: {str(exc)}"})
 
 # Set all CORS enabled origins
