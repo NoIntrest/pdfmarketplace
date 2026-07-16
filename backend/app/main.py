@@ -48,7 +48,7 @@ app.add_middleware(
 from app.api.endpoints import users, checkout
 app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
 app.include_router(pdfs.router, prefix=f"{settings.API_V1_STR}/pdfs", tags=["pdfs"])
-app.include_router(checkout.router, prefix=f"{settings.API_V1_STR}/checkout", tags=["checkout"])
+app.include_router(checkout.router, prefix=f"{settings.API_V1_STR}/purchase", tags=["purchase"])
 
 @app.get("/")
 def read_root():
