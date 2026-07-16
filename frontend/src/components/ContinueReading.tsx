@@ -30,7 +30,7 @@ export function ContinueReading() {
     if (user && token) {
       const fetchPurchases = async () => {
         try {
-          const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
+          const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://pdfmarketplace-backend.vercel.app/api/v1";
           const res = await fetch(`${API_BASE_URL}/users/me/purchases`, {
             headers: {
               "Authorization": `Bearer ${token}`

@@ -45,7 +45,7 @@ export default function AdminPage() {
   const [editLoading, setEditLoading] = useState(false);
   const [editMessage, setEditMessage] = useState("");
 
-  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "/api/v1";
+  const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://pdfmarketplace-backend.vercel.app/api/v1";
 
   useEffect(() => {
     if (!loading && (!user || user.role?.toLowerCase() !== "admin")) {
