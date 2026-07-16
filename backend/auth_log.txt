@@ -1,0 +1,77 @@
+Supabase auth error: invalid JWT: unable to parse or verify signature, token is malformed: token contains an invalid number of segments
+Supabase auth error: Session from session_id claim in JWT does not exist
+Supabase auth error: Session from session_id claim in JWT does not exist
+Supabase auth error: Session from session_id claim in JWT does not exist
+Supabase auth error: Session from session_id claim in JWT does not exist
+Supabase auth error: invalid JWT: unable to parse or verify signature, token is malformed: token contains an invalid number of segments
+Supabase auth error: invalid JWT: unable to parse or verify signature, token is malformed: token contains an invalid number of segments
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
+Returning user: harshakabhi12@gmail.com with role ADMIN
