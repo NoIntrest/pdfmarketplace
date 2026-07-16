@@ -9,8 +9,7 @@ type Category = {
   slug: string;
 };
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://pdfmarketplace-backend.vercel.app/api/v1";
+const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
 
 export default function AdminUploadPage() {
   const router = useRouter();

@@ -36,10 +36,7 @@ type MarketplaceData = {
   documents: DisplayDocument[];
 };
 
-const API_BASE_URL =
-  process.env.API_BASE_URL ??
-  process.env.NEXT_PUBLIC_API_BASE_URL ??
-  "/api/v1";
+const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
 
 const fallbackCategories: Category[] = [];
 
