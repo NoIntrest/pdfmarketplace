@@ -32,7 +32,7 @@ export function CartDrawer() {
       const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
       
       // 1. Create order on backend
-      const orderRes = await fetch(`${API_BASE_URL}/purchase/create-order`, {
+      const orderRes = await fetch(`${API_BASE_URL}/flow/start`, {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
@@ -66,7 +66,7 @@ export function CartDrawer() {
         handler: async function (response: any) {
           // 3. Verify signature on backend
           try {
-            const verifyRes = await fetch(`${API_BASE_URL}/purchase/verify-signature`, {
+            const verifyRes = await fetch(`${API_BASE_URL}/flow/verify`, {
               method: "POST",
               headers: { 
                 "Content-Type": "application/json",
