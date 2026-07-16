@@ -18,7 +18,7 @@ export function BookmarkButton({
     if (user && token) {
       const fetchBookmarks = async () => {
         try {
-          const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://pdfmarketplace-backend.vercel.app/api/v1";
+          const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
           const res = await fetch(`${API_BASE_URL}/users/me/bookmarks`, {
             headers: {
               "Authorization": `Bearer ${token}`
@@ -50,7 +50,7 @@ export function BookmarkButton({
     }
 
     setIsLoading(true);
-    const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://pdfmarketplace-backend.vercel.app/api/v1";
+    const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
 
     try {
       if (isBookmarked) {

@@ -23,7 +23,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
     if (user && token && id) {
       const fetchPdf = async () => {
         try {
-          const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "https://pdfmarketplace-backend.vercel.app/api/v1";
+          const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
           const res = await fetch(`${API_BASE_URL}/pdfs/${id}/read`, {
             headers: {
               "Authorization": `Bearer ${token}`
