@@ -55,7 +55,7 @@ class Settings(BaseSettings):
         if normalized_value.startswith("["):
             return json.loads(normalized_value)
 
-        return [origin.strip() for origin in normalized_value.split(",") if origin.strip()]
+        return [origin.strip().rstrip('/') for origin in normalized_value.split(",") if origin.strip()]
 
     @model_validator(mode="after")
     def validate_security_settings(self) -> "Settings":
