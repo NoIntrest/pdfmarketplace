@@ -3,7 +3,7 @@ from app.db.models import User, Purchase, PDF
 from app.api.dependencies import get_current_user
 from app.db.database import get_db
 from app.schemas.pdf import PDFResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from typing import List
@@ -16,7 +16,6 @@ class UserMeResponse(BaseModel):
     name: str
     role: str
     
-    from pydantic import ConfigDict
     model_config = ConfigDict(from_attributes=True)
 
 @router.get("/me", response_model=UserMeResponse)
