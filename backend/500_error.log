@@ -5642,3 +5642,51 @@ WHERE users.email = $1::VARCHAR]
 [parameters: ('harshakabhi12@gmail.com',)]
 (Background on this error at: https://sqlalche.me/e/20/dbapi)
 
+Unhandled Error on http://127.0.0.1:8000/api/v1/pdfs/upload:
+Traceback (most recent call last):
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 96, in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/middleware/cors.py", line 154, in simple_response
+    await self.app(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 2683, in app
+    await route.handle(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 1753, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 2738, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 1773, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 1264, in handle
+    await app(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 150, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/starlette/_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 136, in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/routing.py", line 473, in app
+    solved_result = await solve_dependencies(
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/venv/lib/python3.12/site-packages/fastapi/dependencies/utils.py", line 678, in solve_dependencies
+    solved = await call(**solved_result.values)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/abhi/Vibecodes/Antigravity/pdf/backend/app/api/dependencies.py", line 57, in get_current_admin
+    if not current_user.role or current_user.role.lower() != "admin":
+                                ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'UserRoleEnum' object has no attribute 'lower'
+

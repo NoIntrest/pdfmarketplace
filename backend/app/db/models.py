@@ -3,14 +3,34 @@ from sqlalchemy import Column, Integer, String, Float, Boolean, ForeignKey, Date
 from sqlalchemy.orm import relationship
 from app.db.database import Base
 
+import enum
+from sqlalchemy.dialects.postgresql import ENUM
+
+class UserRoleEnum(enum.Enum):
+    USER = "USER"
+    ADMIN = "ADMIN"
+    user = "user"
+    admin = "admin"
+
+class PdfStatusEnum(enum.Enum):
+    DRAFT = "DRAFT"
+    PUBLISHED = "PUBLISHED"
+    UNPUBLISHED = "UNPUBLISHED"
+    HIDDEN = "HIDDEN"
+
+class OrderStatusEnum(enum.Enum):
+    PENDING = "PENDING"
+    PAID = "PAID"
+    FAILED = "FAILED"
+    REFUNDED = "REFUNDED"
+
 class User(Base):
     __tablename__ = "users"
 
     id = Column(String, primary_key=True, index=True)
     name = Column(String, index=True)
     email = Column(String, unique=True, index=True)
-    from sqlalchemy.dialects.postgresql import ENUM
-    role = Column(ENUM("USER", "ADMIN", name="UserRole", create_type=False), default="USER")
+    role = Column(ENUM(UserRoleEnum, name="UserRole", create_type=False), default=UserRoleEnum.USER)
     createdAt = Column(DateTime, default=datetime.datetime.utcnow)
     updatedAt = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 
@@ -42,8 +62,7 @@ class PDF(Base):
     featured = Column(Boolean, default=False)
     pageCount = Column(Integer, default=0)
     slug = Column(String, unique=True, index=True)
-    from sqlalchemy.dialects.postgresql import ENUM
-    status = Column(ENUM("DRAFT", "PUBLISHED", "UNPUBLISHED", "HIDDEN", name="PdfStatus", create_type=False), default="DRAFT")
+    status = Column(ENUM(PdfStatusEnum, name="PdfStatus", create_type=False), default=PdfStatusEnum.DRAFT)
     storagePath = Column(String)
     tags = Column(ARRAY(String), default=list)
     updatedAt = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
@@ -63,8 +82,7 @@ class Purchase(Base):
     razorpaySignature = Column(String)
     amountPaid = Column(Float)
     couponId = Column(String)
-    from sqlalchemy.dialects.postgresql import ENUM
-    status = Column(ENUM("PENDING", "PAID", "FAILED", "REFUNDED", name="OrderStatus", create_type=False), default="PAID")
+    status = Column(ENUM(OrderStatusEnum, name="OrderStatus", create_type=False), default=OrderStatusEnum.PAID)
     createdAt = Column(DateTime, default=datetime.datetime.utcnow)
     updatedAt = Column(DateTime, default=datetime.datetime.utcnow, onupdate=datetime.datetime.utcnow)
 

@@ -5,7 +5,7 @@ from sqlalchemy.future import select
 
 from app.core.config import settings
 from app.db.database import get_db
-from app.db.models import User
+from app.db.models import User, UserRoleEnum
 from app.core.supabase import supabase_client
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_STR}/auth/login")
@@ -45,7 +45,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
             id=supabase_user.id,
             email=email,
             name=user_name,
-            role="USER"
+            role=UserRoleEnum.USER
         )
         db.add(user)
         await db.commit()
@@ -54,7 +54,7 @@ async def get_current_user(token: str = Depends(oauth2_scheme), db: AsyncSession
     return user
 
 async def get_current_admin(current_user: User = Depends(get_current_user)):
-    if not current_user.role or current_user.role.lower() != "admin":
+    if not current_user.role or (isinstance(current_user.role, str) and current_user.role.lower() != "admin") or (hasattr(current_user.role, 'value') and current_user.role.value.lower() != "admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="The user doesn't have enough privileges"

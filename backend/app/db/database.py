@@ -10,7 +10,12 @@ connect_args = {}
 if settings.DATABASE_URL.startswith("postgresql+asyncpg://"):
     connect_args["timeout"] = 5
 
-engine = create_async_engine(settings.DATABASE_URL, echo=False, connect_args=connect_args)
+engine = create_async_engine(
+    settings.DATABASE_URL, 
+    echo=False, 
+    connect_args=connect_args,
+    pool_pre_ping=True
+)
 
 AsyncSessionLocal = sessionmaker(
     engine, class_=AsyncSession, expire_on_commit=False

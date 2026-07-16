@@ -18,6 +18,12 @@ class PDFBase(BaseModel):
 class PDFCreate(PDFBase):
     storagePath: str
 
+class PDFUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    price: Optional[float] = None
+    categoryId: Optional[str] = None
+
 class PDFResponse(PDFBase):
     id: str
     createdAt: datetime

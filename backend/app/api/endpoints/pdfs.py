@@ -7,8 +7,8 @@ from sqlalchemy.future import select
 from typing import List
 
 from app.db.database import get_db
-from app.db.models import PDF, Category, User, Purchase
-from app.schemas.pdf import PDFCreate, PDFResponse
+from app.db.models import PDF, Category, User, Purchase, PdfStatusEnum
+from app.schemas.pdf import PDFCreate, PDFResponse, PDFUpdate
 from app.schemas.category import CategoryCreate, CategoryResponse
 from app.api.dependencies import get_current_admin, get_current_user
 
@@ -167,7 +167,7 @@ async def upload_pdf(
         storagePath=pdf_path,
         coverImageUrl=coverImageUrl,
         slug=title.lower().replace(" ", "-"),
-        status="PUBLISHED"
+        status=PdfStatusEnum.PUBLISHED
     )
     db.add(pdf)
     try:
@@ -180,6 +180,46 @@ async def upload_pdf(
         ) from exc
 
     await db.refresh(pdf)
+    return pdf
+
+@router.patch("/{pdf_id}", response_model=PDFResponse)
+async def update_pdf(
+    pdf_id: str, 
+    pdf_in: PDFUpdate, 
+    db: AsyncSession = Depends(get_db), 
+    current_admin: User = Depends(get_current_admin)
+):
+    pdf_result = await db.execute(select(PDF).filter(PDF.id == pdf_id))
+    pdf = pdf_result.scalars().first()
+    if not pdf:
+        raise HTTPException(status_code=404, detail="PDF not found")
+
+    if pdf_in.categoryId is not None:
+        category = await db.execute(select(Category).filter(Category.id == pdf_in.categoryId))
+        if category.scalars().first() is None:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="The selected category does not exist.",
+            )
+        pdf.categoryId = pdf_in.categoryId
+
+    if pdf_in.title is not None:
+        pdf.title = pdf_in.title
+        pdf.slug = pdf_in.title.lower().replace(" ", "-")
+    if pdf_in.description is not None:
+        pdf.description = pdf_in.description
+    if pdf_in.price is not None:
+        pdf.price = pdf_in.price
+
+    try:
+        await db.commit()
+        await db.refresh(pdf)
+    except IntegrityError as exc:
+        await db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unable to update PDF: {str(exc)}"
+        )
     return pdf
 
 @router.delete("/{pdf_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -220,3 +260,4 @@ async def delete_pdf(pdf_id: str, db: AsyncSession = Depends(get_db), current_ad
         await db.rollback()
         raise HTTPException(status_code=500, detail="Failed to delete PDF due to database constraints") from exc
     return None
+# Trigger reload
