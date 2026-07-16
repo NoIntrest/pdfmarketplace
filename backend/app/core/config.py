@@ -47,9 +47,10 @@ class Settings(BaseSettings):
     @classmethod
     def parse_cors_origins(cls, value: str | list[str]) -> list[str]:
         if isinstance(value, list):
+            value.append("https://pdfmarketplace-rho.vercel.app")
             return value
         if not value:
-            return []
+            return ["https://pdfmarketplace-rho.vercel.app"]
 
         normalized_value = value.strip()
         if normalized_value.startswith("["):
@@ -63,6 +64,9 @@ class Settings(BaseSettings):
             if not origin.startswith("http://") and not origin.startswith("https://"):
                 origin = "https://" + origin
             origins.append(origin)
+        
+        # Hardcode production frontend just to be completely safe
+        origins.append("https://pdfmarketplace-rho.vercel.app")
         return origins
 
     @model_validator(mode="after")
