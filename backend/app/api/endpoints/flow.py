@@ -57,11 +57,11 @@ async def create_order(request: CreateOrderRequest, db: AsyncSession = Depends(g
         }
 
         try:
-            razorpay_order = razorpay_client.order.create(data=order_data)
+            # razorpay_order = razorpay_client.order.create(data=order_data)
             return {
-                "order_id": razorpay_order["id"],
-                "amount": razorpay_order["amount"],
-                "currency": razorpay_order["currency"]
+                "order_id": f"fake_order_{uuid.uuid4().hex[:10]}",
+                "amount": amount_in_paise,
+                "currency": "INR"
             }
         except Exception as e:
             import traceback
