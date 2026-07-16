@@ -57,23 +57,23 @@ async def create_order(request: CreateOrderRequest, db: AsyncSession = Depends(g
         }
 
         try:
-            # razorpay_order = razorpay_client.order.create(data=order_data)
+            razorpay_order = razorpay_client.order.create(data=order_data)
             return {
-                "order_id": f"fake_order_{uuid.uuid4().hex[:10]}",
-                "amount": amount_in_paise,
-                "currency": "INR"
+                "order_id": razorpay_order["id"],
+                "amount": razorpay_order["amount"],
+                "currency": razorpay_order["currency"]
             }
         except Exception as e:
             import traceback
-            with open("checkout_error.log", "a") as f:
-                f.write(f"Razorpay order create error: {traceback.format_exc()}\n")
+            import logging
+            logging.error(f"Razorpay order create error: {traceback.format_exc()}")
             raise HTTPException(status_code=500, detail=f"Failed to create order: {str(e)}")
     except HTTPException:
         raise
     except Exception as e:
         import traceback
-        with open("global_checkout_error.log", "a") as f:
-            f.write(f"Global error: {traceback.format_exc()}\n")
+        import logging
+        logging.error(f"Global error: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 
@@ -89,8 +89,8 @@ async def verify_signature(request: VerifySignatureRequest, db: AsyncSession = D
                 'razorpay_signature': request.razorpay_signature
             })
         except razorpay.errors.SignatureVerificationError as e:
-            with open("checkout_error.log", "a") as f:
-                f.write(f"Signature mismatch: {str(e)}\n")
+            import logging
+            logging.error(f"Signature mismatch: {str(e)}")
             raise HTTPException(status_code=400, detail="Invalid payment signature")
         
         # 2. Fetch PDFs to calculate amount and store purchases
@@ -115,6 +115,7 @@ async def verify_signature(request: VerifySignatureRequest, db: AsyncSession = D
 
         return {"status": "success", "message": "Payment verified and purchases recorded"}
     except Exception as e:
-        with open("checkout_error.log", "a") as f:
-            f.write(f"Error in verify_signature: {traceback.format_exc()}\n")
+        import traceback
+        import logging
+        logging.error(f"Error in verify_signature: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=str(e))
