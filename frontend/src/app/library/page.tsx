@@ -37,10 +37,10 @@ export default function LibraryPage() {
           const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
           
           const [purchasesRes, bookmarksRes] = await Promise.all([
-            fetch(`${API_BASE_URL}/users/me/purchases`, {
+            fetch(`${API_BASE_URL}/users/library`, {
               headers: { "Authorization": `Bearer ${token}` }
             }),
-            fetch(`${API_BASE_URL}/users/me/bookmarks`, {
+            fetch(`${API_BASE_URL}/users/saved`, {
               headers: { "Authorization": `Bearer ${token}` }
             })
           ]);

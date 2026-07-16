@@ -19,7 +19,7 @@ export function BookmarkButton({
       const fetchBookmarks = async () => {
         try {
           const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-          const res = await fetch(`${API_BASE_URL}/users/me/bookmarks`, {
+          const res = await fetch(`${API_BASE_URL}/users/saved`, {
             headers: {
               "Authorization": `Bearer ${token}`
             }
@@ -55,7 +55,7 @@ export function BookmarkButton({
     try {
       if (isBookmarked) {
         // Remove bookmark
-        const res = await fetch(`${API_BASE_URL}/users/me/bookmarks/${documentId}`, {
+        const res = await fetch(`${API_BASE_URL}/users/saved/${documentId}`, {
           method: "DELETE",
           headers: {
             "Authorization": `Bearer ${token}`
@@ -64,7 +64,7 @@ export function BookmarkButton({
         if (res.ok) setIsBookmarked(false);
       } else {
         // Add bookmark
-        const res = await fetch(`${API_BASE_URL}/users/me/bookmarks/${documentId}`, {
+        const res = await fetch(`${API_BASE_URL}/users/saved/${documentId}`, {
           method: "POST",
           headers: {
             "Authorization": `Bearer ${token}`

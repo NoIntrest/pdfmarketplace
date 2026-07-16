@@ -35,7 +35,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const data = await new Promise<any>((resolve, reject) => {
           const xhr = new XMLHttpRequest();
-          xhr.open('GET', `${API_BASE_URL}/users/me`);
+          xhr.open('GET', `${API_BASE_URL}/users/profile`);
           xhr.setRequestHeader('Authorization', `Bearer ${access_token}`);
           xhr.onload = () => {
             if (xhr.status >= 200 && xhr.status < 300) {
@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         try {
           const purchasesData = await new Promise<any[]>((resolve, reject) => {
             const xhr = new XMLHttpRequest();
-            xhr.open('GET', `${API_BASE_URL}/users/me/purchases`);
+            xhr.open('GET', `${API_BASE_URL}/users/library`);
             xhr.setRequestHeader('Authorization', `Bearer ${access_token}`);
             xhr.onload = () => {
               if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));

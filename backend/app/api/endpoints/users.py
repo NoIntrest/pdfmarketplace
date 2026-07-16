@@ -18,11 +18,11 @@ class UserMeResponse(BaseModel):
     
     model_config = ConfigDict(from_attributes=True)
 
-@router.get("/me", response_model=UserMeResponse)
+@router.get("/profile", response_model=UserMeResponse)
 async def read_users_me(current_user: User = Depends(get_current_user)):
     return current_user
 
-@router.get("/me/purchases", response_model=List[PDFResponse])
+@router.get("/library", response_model=List[PDFResponse])
 async def read_users_purchases(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
@@ -38,7 +38,7 @@ from fastapi import HTTPException, status
 import uuid
 from app.db.models import Bookmark
 
-@router.get("/me/bookmarks", response_model=List[PDFResponse])
+@router.get("/saved", response_model=List[PDFResponse])
 async def read_users_bookmarks(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db)
@@ -50,7 +50,7 @@ async def read_users_bookmarks(
     )
     return result.scalars().all()
 
-@router.post("/me/bookmarks/{pdf_id}", status_code=status.HTTP_201_CREATED)
+@router.post("/saved/{pdf_id}", status_code=status.HTTP_201_CREATED)
 async def add_bookmark(
     pdf_id: str,
     current_user: User = Depends(get_current_user),
@@ -78,7 +78,7 @@ async def add_bookmark(
     await db.commit()
     return {"message": "Bookmark added"}
 
-@router.delete("/me/bookmarks/{pdf_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete("/saved/{pdf_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def remove_bookmark(
     pdf_id: str,
     current_user: User = Depends(get_current_user),

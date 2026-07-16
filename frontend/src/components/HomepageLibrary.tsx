@@ -69,7 +69,7 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
     if (activeTab === "bookmarked" && user && token) {
       setLoading(true);
       const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-      fetch(`${API_BASE_URL}/users/me/bookmarks`, {
+      fetch(`${API_BASE_URL}/users/saved`, {
         headers: { "Authorization": `Bearer ${token}` }
       })
       .then(res => res.ok ? res.json() : [])
