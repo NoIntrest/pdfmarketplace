@@ -8,7 +8,7 @@ async def main():
     async with engine.begin() as conn:
         # Use a raw SQL query with no parameters to avoid asyncpg type inference issues
         # that occur when assigning a string to a Postgres Enum type.
-        await conn.execute(text("UPDATE users SET role = 'admin'"))
+        await conn.execute(text("UPDATE users SET role = 'ADMIN'"))
         print("Set all users to admin successfully!")
 
 if __name__ == "__main__":

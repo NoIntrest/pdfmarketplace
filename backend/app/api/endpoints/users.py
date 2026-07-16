@@ -15,6 +15,9 @@ class UserMeResponse(BaseModel):
     email: str
     name: str
     role: str
+    
+    from pydantic import ConfigDict
+    model_config = ConfigDict(from_attributes=True)
 
 @router.get("/me", response_model=UserMeResponse)
 async def read_users_me(current_user: User = Depends(get_current_user)):
