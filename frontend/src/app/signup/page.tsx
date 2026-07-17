@@ -1,18 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "../context/supabaseClient";
 
 export default function SignupPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [successMsg, setSuccessMsg] = useState<string | null>(null);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
   const handleGoogleSignup = async () => {
     setLoading(true);
     setError(null);
+    setSuccessMsg(null);
     try {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -21,8 +23,30 @@ export default function SignupPage() {
         },
       });
       if (error) throw error;
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError((err as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleEmailSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    setSuccessMsg(null);
+    try {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: `${window.location.origin}/`,
+        }
+      });
+      if (error) throw error;
+      setSuccessMsg("Check your email for the confirmation link.");
+    } catch (err: unknown) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
@@ -49,6 +73,50 @@ export default function SignupPage() {
               {error}
             </div>
           )}
+          {successMsg && (
+            <div className="p-4 rounded-xl bg-green-500/10 border border-green-500/30 text-green-200 text-sm text-center">
+              {successMsg}
+            </div>
+          )}
+
+          <form onSubmit={handleEmailSignup} className="flex flex-col gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Email</label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] transition-all"
+                placeholder="you@example.com"
+              />
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Password</label>
+              <input
+                type="password"
+                required
+                minLength={6}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full px-4 py-3 rounded-xl border border-gray-200 dark:border-white/10 bg-gray-50 dark:bg-white/5 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] transition-all"
+                placeholder="••••••••"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#5ce1aa] hover:bg-[#4bcc96] text-black font-medium py-3 px-4 rounded-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg mt-2"
+            >
+              {loading ? "Signing up..." : "Sign up with Email"}
+            </button>
+          </form>
+
+          <div className="relative flex items-center">
+            <div className="flex-grow border-t border-gray-200 dark:border-white/10"></div>
+            <span className="flex-shrink-0 mx-4 text-gray-400 dark:text-white/40 text-sm">Or continue with</span>
+            <div className="flex-grow border-t border-gray-200 dark:border-white/10"></div>
+          </div>
 
           <button
             onClick={handleGoogleSignup}
