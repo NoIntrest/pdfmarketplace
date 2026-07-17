@@ -51,7 +51,7 @@ const priceFormatter = new Intl.NumberFormat("en-IN", {
 async function fetchJson<T>(path: string): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     cache: "no-store",
-    signal: AbortSignal.timeout(2500),
+    signal: AbortSignal.timeout(8000),
   });
 
   if (!response.ok) {
