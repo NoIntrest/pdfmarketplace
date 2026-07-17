@@ -103,10 +103,7 @@ export default async function PdfDetailPage({ params }: { params: Promise<{ id: 
                     Verified Author
                   </span>
                 </div>
-                <div className="flex items-center justify-between font-bold text-[12px] uppercase tracking-[0.1em] text-gray-500 dark:text-white/50">
-                  <span>Length</span>
-                  <span className="text-gray-900 dark:text-white">{document.pageCount || 10} Pages</span>
-                </div>
+
                 <div className="flex items-center justify-between font-bold text-[12px] uppercase tracking-[0.1em] text-gray-500 dark:text-white/50">
                   <span>Format</span>
                   <span className="text-gray-900 dark:text-white">PDF / High Fidelity</span>
