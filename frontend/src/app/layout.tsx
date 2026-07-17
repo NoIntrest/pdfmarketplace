@@ -18,7 +18,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Antigravity PDF Marketplace",
+  title: "TT PDF Marketplace",
   description: "Browse premium PDF playbooks, templates, and curated digital resources.",
 };
 
