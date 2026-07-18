@@ -54,7 +54,10 @@ class Settings(BaseSettings):
 
         normalized_value = value.strip()
         if normalized_value.startswith("["):
-            return json.loads(normalized_value)
+            origins = json.loads(normalized_value)
+            if "https://pdfmarketplace-rho.vercel.app" not in origins:
+                origins.append("https://pdfmarketplace-rho.vercel.app")
+            return origins
 
         origins = []
         for origin in normalized_value.split(","):
