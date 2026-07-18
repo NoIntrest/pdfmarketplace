@@ -19,6 +19,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
   const [isLoading, setIsLoading] = useState(true);
   const [numPages, setNumPages] = useState<number | null>(null);
   const [pageNumber, setPageNumber] = useState<number>(1);
+  const [isScrollView, setIsScrollView] = useState<boolean>(false);
 
   function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
     setNumPages(numPages);
@@ -116,7 +117,13 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
         </div>
         
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-accent border border-accent/20">
+          <button
+            onClick={() => setIsScrollView(!isScrollView)}
+            className="flex items-center gap-2 rounded-full bg-gray-100 dark:bg-white/10 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-gray-700 dark:text-white/80 hover:bg-gray-200 dark:hover:bg-white/20 transition-colors border border-gray-200 dark:border-white/10"
+          >
+            {isScrollView ? "Single Page" : "Scroll View"}
+          </button>
+          <div className="hidden sm:flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-accent border border-accent/20">
             <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse"></span>
             Encrypted Connection
           </div>
@@ -148,19 +155,34 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
                 </div>
               }
             >
-              <Page 
-                pageNumber={pageNumber} 
-                renderTextLayer={false}
-                renderAnnotationLayer={false}
-                className="shadow-xl rounded-sm overflow-hidden bg-white"
-                width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 32 : 600, 800)}
-              />
+              {isScrollView && numPages ? (
+                <div className="flex flex-col items-center gap-6">
+                  {Array.from(new Array(numPages), (el, index) => (
+                    <Page 
+                      key={`page_${index + 1}`}
+                      pageNumber={index + 1} 
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                      className="shadow-xl rounded-sm overflow-hidden bg-white"
+                      width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 32 : 600, 800)}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <Page 
+                  pageNumber={pageNumber} 
+                  renderTextLayer={false}
+                  renderAnnotationLayer={false}
+                  className="shadow-xl rounded-sm overflow-hidden bg-white"
+                  width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 32 : 600, 800)}
+                />
+              )}
             </Document>
           ) : null}
         </div>
 
         {/* Pagination Controls */}
-        {numPages && (
+        {numPages && !isScrollView && (
           <div className="absolute bottom-0 left-0 w-full p-4 bg-white/80 dark:bg-[#111111]/80 backdrop-blur-md border-t border-gray-200 dark:border-white/10 flex items-center justify-center gap-6 z-50">
             <button
               disabled={pageNumber <= 1}
