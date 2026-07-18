@@ -4,6 +4,11 @@ import React, { useEffect, useState, use } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Document, Page, pdfjs } from 'react-pdf';
+import 'react-pdf/dist/Page/AnnotationLayer.css';
+import 'react-pdf/dist/Page/TextLayer.css';
+
+pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 
 export default function ReaderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -12,6 +17,13 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [numPages, setNumPages] = useState<number | null>(null);
+  const [pageNumber, setPageNumber] = useState<number>(1);
+
+  function onDocumentLoadSuccess({ numPages }: { numPages: number }) {
+    setNumPages(numPages);
+    setPageNumber(1);
+  }
 
   useEffect(() => {
     if (!loading && (!user || !token)) {
@@ -112,13 +124,64 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
       </header>
 
       {/* PDF Viewer */}
-      <main className="flex-1 w-full h-full relative bg-gray-100 dark:bg-[#1e1e1e] transition-colors">
-        {pdfUrl && (
-          <iframe 
-            src={`${pdfUrl}#toolbar=0&navpanes=0&scrollbar=0`}
-            className="w-full h-full border-none"
-            title="PDF Reader"
-          />
+      <main className="flex-1 w-full h-full relative bg-gray-100 dark:bg-[#1e1e1e] transition-colors flex flex-col overflow-hidden">
+        <div 
+          className="flex-1 overflow-auto w-full flex justify-center p-4 pb-20"
+          onContextMenu={(e) => e.preventDefault()}
+        >
+          {pdfUrl ? (
+            <Document
+              file={pdfUrl}
+              onLoadSuccess={onDocumentLoadSuccess}
+              loading={
+                <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-500">
+                  <svg className="animate-spin h-8 w-8 text-[#5ce1aa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="10" className="opacity-25" />
+                    <path d="M4 12a8 8 0 018-8v8H4z" className="opacity-75" />
+                  </svg>
+                  <p className="font-mono text-sm tracking-widest uppercase">Loading Document...</p>
+                </div>
+              }
+              error={
+                <div className="text-red-500 font-medium p-4 bg-red-500/10 rounded-xl">
+                  Failed to load PDF.
+                </div>
+              }
+            >
+              <Page 
+                pageNumber={pageNumber} 
+                renderTextLayer={false}
+                renderAnnotationLayer={false}
+                className="shadow-xl rounded-sm overflow-hidden bg-white"
+                width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 32 : 600, 800)}
+              />
+            </Document>
+          ) : null}
+        </div>
+
+        {/* Pagination Controls */}
+        {numPages && (
+          <div className="absolute bottom-0 left-0 w-full p-4 bg-white/80 dark:bg-[#111111]/80 backdrop-blur-md border-t border-gray-200 dark:border-white/10 flex items-center justify-center gap-6">
+            <button
+              disabled={pageNumber <= 1}
+              onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}
+              className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-30 transition-colors"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            
+            <span className="font-mono text-sm font-medium text-gray-600 dark:text-gray-300">
+              Page {pageNumber} of {numPages}
+            </span>
+            
+            <button
+              disabled={pageNumber >= numPages}
+              onClick={() => setPageNumber(prev => Math.min(prev + 1, numPages))}
+              className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-30 transition-colors"
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
         )}
       </main>
     </div>
