@@ -165,7 +165,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
             <button
               disabled={pageNumber <= 1}
               onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}
-              className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-30 transition-colors"
+              className="p-2 rounded-full text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-30 transition-colors"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M15 18l-6-6 6-6"/></svg>
             </button>
@@ -177,7 +177,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
             <button
               disabled={pageNumber >= numPages}
               onClick={() => setPageNumber(prev => Math.min(prev + 1, numPages))}
-              className="p-2 rounded-full hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-30 transition-colors"
+              className="p-2 rounded-full text-gray-900 dark:text-white hover:bg-gray-200 dark:hover:bg-white/10 disabled:opacity-30 transition-colors"
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-5 h-5"><path d="M9 18l6-6-6-6"/></svg>
             </button>
