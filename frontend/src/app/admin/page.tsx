@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
+import { supabase } from "../context/supabaseClient";
 import Link from "next/link";
 
 type Category = {
@@ -127,21 +128,51 @@ export default function AdminPage() {
     setPdfLoading(true);
     setPdfMessage("");
 
-    const formData = new FormData();
-    formData.append("title", pdfTitle);
-    if (pdfDesc) formData.append("description", pdfDesc);
-    formData.append("price", pdfPrice);
-    formData.append("categoryId", pdfCatId);
-    formData.append("pdf_file", pdfFile);
-    if (pdfThumb) formData.append("thumbnail_file", pdfThumb);
-
     try {
+      const pdfExt = pdfFile.name.split('.').pop();
+      const pdfPath = `${crypto.randomUUID()}.${pdfExt}`;
+      const { data: pdfData, error: pdfError } = await supabase.storage
+        .from('pdfs')
+        .upload(pdfPath, pdfFile, {
+          cacheControl: '3600',
+          upsert: false
+        });
+
+      if (pdfError) throw new Error(`PDF Upload failed: ${pdfError.message}`);
+
+      let coverImageUrl = "";
+      if (pdfThumb) {
+        const thumbExt = pdfThumb.name.split('.').pop();
+        const thumbPath = `${crypto.randomUUID()}.${thumbExt}`;
+        const { data: thumbData, error: thumbError } = await supabase.storage
+          .from('covers')
+          .upload(thumbPath, pdfThumb, {
+            cacheControl: '3600',
+            upsert: false
+          });
+        
+        if (!thumbError) {
+          const { data: publicUrlData } = supabase.storage.from('covers').getPublicUrl(thumbPath);
+          coverImageUrl = publicUrlData.publicUrl;
+        }
+      }
+
+      const payload = {
+        title: pdfTitle,
+        description: pdfDesc || null,
+        price: parseFloat(pdfPrice) || 0,
+        categoryId: pdfCatId,
+        storagePath: pdfPath,
+        coverImageUrl: coverImageUrl || null
+      };
+
       const res = await fetch(`${API_BASE_URL}/pdfs/upload`, {
         method: "POST",
         headers: {
-          "Authorization": `Bearer ${token}`
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
         },
-        body: formData
+        body: JSON.stringify(payload)
       });
 
       if (res.ok) {
@@ -158,8 +189,9 @@ export default function AdminPage() {
           : (err.detail || "Failed to upload PDF");
         setPdfMessage(`Error: ${errorMessage}`);
       }
-    } catch (e) {
-      setPdfMessage("An error occurred during upload");
+    } catch (e: any) {
+      console.error("Upload error:", e);
+      setPdfMessage(e.message || "An error occurred during upload");
     } finally {
       setPdfLoading(false);
     }

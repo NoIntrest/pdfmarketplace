@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from typing import List
+from pydantic import BaseModel
 
 from app.db.database import get_db
 from app.db.models import PDF, Category, User, Purchase, PdfStatusEnum
@@ -114,59 +115,36 @@ async def create_pdf(pdf_in: PDFCreate, db: AsyncSession = Depends(get_db), curr
     await db.refresh(pdf)
     return pdf
 
+class PDFUploadRequest(BaseModel):
+    title: str
+    description: str | None = None
+    price: float
+    categoryId: str
+    storagePath: str
+    coverImageUrl: str | None = None
+
 @router.post("/upload", response_model=PDFResponse, status_code=status.HTTP_201_CREATED)
 async def upload_pdf(
-    title: str = Form(...),
-    description: str = Form(None),
-    price: float = Form(...),
-    categoryId: str = Form(...),
-    pdf_file: UploadFile = File(...),
-    thumbnail_file: UploadFile = File(None),
+    pdf_in: PDFUploadRequest,
     db: AsyncSession = Depends(get_db),
     current_admin: User = Depends(get_current_admin)
 ):
-    from app.core.supabase import supabase_client
-    if not supabase_client:
-        raise HTTPException(status_code=500, detail="Supabase client not configured")
-
-    category = await db.execute(select(Category).filter(Category.id == categoryId))
+    category = await db.execute(select(Category).filter(Category.id == pdf_in.categoryId))
     if category.scalars().first() is None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="The selected category does not exist.",
         )
 
-    # Upload PDF to Supabase Storage
-    pdf_ext = pdf_file.filename.split(".")[-1]
-    pdf_path = f"{uuid.uuid4()}.{pdf_ext}"
-    pdf_content = await pdf_file.read()
-    
-    try:
-        supabase_client.storage.from_("pdfs").upload(pdf_path, pdf_content, {"content-type": pdf_file.content_type})
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to upload PDF: {str(e)}")
-
-    # Upload thumbnail if present
-    coverImageUrl = ""
-    if thumbnail_file:
-        thumb_ext = thumbnail_file.filename.split(".")[-1]
-        thumb_path = f"{uuid.uuid4()}.{thumb_ext}"
-        thumb_content = await thumbnail_file.read()
-        try:
-            supabase_client.storage.from_("covers").upload(thumb_path, thumb_content, {"content-type": thumbnail_file.content_type})
-            coverImageUrl = supabase_client.storage.from_("covers").get_public_url(thumb_path)
-        except Exception as e:
-            pass # Non-critical if thumbnail fails
-
     pdf = PDF(
         id=str(uuid.uuid4()),
-        title=title,
-        description=description or "",
-        price=price,
-        categoryId=categoryId,
-        storagePath=pdf_path,
-        coverImageUrl=coverImageUrl,
-        slug=title.lower().replace(" ", "-"),
+        title=pdf_in.title,
+        description=pdf_in.description or "",
+        price=pdf_in.price,
+        categoryId=pdf_in.categoryId,
+        storagePath=pdf_in.storagePath,
+        coverImageUrl=pdf_in.coverImageUrl or "",
+        slug=pdf_in.title.lower().replace(" ", "-"),
         status=PdfStatusEnum.PUBLISHED
     )
     db.add(pdf)
