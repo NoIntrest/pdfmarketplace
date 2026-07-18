@@ -64,7 +64,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
 
     if (loading || (isLoading && user)) {
       return (
-        <div className="flex h-screen w-full items-center justify-center bg-[#fafafa] dark:bg-[#050505] text-gray-500 dark:text-white/50 transition-colors">
+        <div className="flex h-[100dvh] w-full items-center justify-center bg-[#fafafa] dark:bg-[#050505] text-gray-500 dark:text-white/50 transition-colors">
           <div className="flex flex-col items-center gap-4">
             <svg className="animate-spin h-8 w-8 text-[#5ce1aa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <circle cx="12" cy="12" r="10" className="opacity-25" />
@@ -78,7 +78,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
 
   if (error) {
     return (
-      <div className="flex h-screen w-full items-center justify-center bg-[#fafafa] dark:bg-[#050505] transition-colors">
+      <div className="flex h-[100dvh] w-full items-center justify-center bg-[#fafafa] dark:bg-[#050505] transition-colors">
         <div className="rounded-[24px] bg-white dark:bg-[#111111] border border-red-500/20 shadow-sm p-12 text-center max-w-md mx-4">
           <div className="mx-auto h-16 w-16 rounded-full bg-red-500/10 flex items-center justify-center mb-6">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-8 h-8 text-red-400">
@@ -101,7 +101,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
   }
 
   return (
-    <div className="flex h-screen w-full flex-col bg-[#fafafa] dark:bg-[#050505] transition-colors overflow-hidden">
+    <div className="flex h-[100dvh] w-full flex-col bg-[#fafafa] dark:bg-[#050505] transition-colors overflow-hidden">
       {/* Reader Header */}
       <header className="flex h-16 shrink-0 items-center justify-between border-b border-gray-200 dark:border-white/10 bg-white dark:bg-[#111111] px-6 z-10">
         <div className="flex items-center gap-4">
@@ -161,7 +161,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
 
         {/* Pagination Controls */}
         {numPages && (
-          <div className="absolute bottom-0 left-0 w-full p-4 bg-white/80 dark:bg-[#111111]/80 backdrop-blur-md border-t border-gray-200 dark:border-white/10 flex items-center justify-center gap-6">
+          <div className="absolute bottom-0 left-0 w-full p-4 bg-white/80 dark:bg-[#111111]/80 backdrop-blur-md border-t border-gray-200 dark:border-white/10 flex items-center justify-center gap-6 z-50">
             <button
               disabled={pageNumber <= 1}
               onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}
