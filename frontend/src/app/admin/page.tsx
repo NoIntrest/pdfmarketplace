@@ -309,7 +309,7 @@ export default function AdminPage() {
                 </div>
               </div>
               <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-                {stats ? `$${stats.totalIncomeToday.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
+                {stats ? `₹${stats.totalIncomeToday.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
               </h3>
             </div>
             
@@ -323,7 +323,7 @@ export default function AdminPage() {
                 </div>
               </div>
               <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-                {stats ? `$${stats.totalIncomeThisMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
+                {stats ? `₹${stats.totalIncomeThisMonth.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
               </h3>
             </div>
 
@@ -337,7 +337,7 @@ export default function AdminPage() {
                 </div>
               </div>
               <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
-                {stats ? `$${stats.totalIncomeAllTime.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
+                {stats ? `₹${stats.totalIncomeAllTime.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
               </h3>
             </div>
 
@@ -451,7 +451,7 @@ export default function AdminPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Price ($)</label>
+                  <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Price (₹)</label>
                   <input 
                     type="number" 
                     step="0.01"
@@ -529,7 +529,7 @@ export default function AdminPage() {
                   {pdfs.map((pdf) => (
                     <tr key={pdf.id} className="border-b border-gray-100 dark:border-white/10 hover:bg-gray-50 dark:hover:bg-[#111111] transition-colors group">
                       <td className="py-4 px-4 text-gray-900 dark:text-white font-bold">{pdf.title}</td>
-                      <td className="py-4 px-4 text-gray-600 dark:text-white/60 font-semibold">${pdf.price.toFixed(2)}</td>
+                      <td className="py-4 px-4 text-gray-600 dark:text-white/60 font-semibold">₹{pdf.price.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                       <td className="py-4 px-4">
                         <span className="bg-[#5ce1aa]/10 text-[#2ba374] border border-[#5ce1aa]/20 px-2 py-1 rounded text-[11px] uppercase tracking-wide font-bold">{pdf.status}</span>
                       </td>
@@ -606,7 +606,7 @@ export default function AdminPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Price ($)</label>
+                  <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Price (₹)</label>
                   <input
                     type="number"
                     step="0.01"
