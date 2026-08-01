@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "../context/supabaseClient";
+import BackButton from "../../components/BackButton";
 
 export default function SignupPage() {
   const [loading, setLoading] = useState(false);
@@ -59,6 +60,9 @@ export default function SignupPage() {
       <div className="absolute bottom-10 right-10 w-96 h-96 bg-accent-deep rounded-full filter blur-[150px] opacity-20"></div>
 
       <div className="w-full max-w-md relative z-10">
+        <div className="mb-4">
+          <BackButton />
+        </div>
         <div className="mb-8 text-center">
           <Link href="/" className="text-3xl font-semibold text-gray-900 dark:text-white drop-shadow-md tracking-tight inline-block mb-6">
             Precision

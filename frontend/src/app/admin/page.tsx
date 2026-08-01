@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../context/supabaseClient";
 import Link from "next/link";
+import BackButton from "../../components/BackButton";
 
 type Category = {
   id: number;
@@ -282,13 +283,7 @@ export default function AdminPage() {
     <main className="min-h-screen bg-[#fafafa] dark:bg-[#050505] text-gray-900 dark:text-white transition-colors py-32 px-6 relative overflow-hidden">
       <div className="max-w-6xl mx-auto relative z-10">
         <div className="mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 font-bold text-[12px] uppercase tracking-[0.16em] text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition-colors">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-              <path d="M19 12H5"></path>
-              <path d="M12 19l-7-7 7-7"></path>
-            </svg>
-            Back to Home
-          </Link>
+          <BackButton />
         </div>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900 dark:text-white">Admin Dashboard</h1>
         <p className="text-gray-600 dark:text-white/60 font-medium text-lg mb-8 max-w-2xl">

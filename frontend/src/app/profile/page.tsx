@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useTheme } from "next-themes";
 import Link from "next/link";
 import { Navbar } from "../../components/Navbar";
+import BackButton from "../../components/BackButton";
 
 export default function ProfilePage() {
   const { user, token, loading } = useAuth();
@@ -83,6 +84,9 @@ export default function ProfilePage() {
     <main className="min-h-screen bg-[#fafafa] dark:bg-[#050505] text-gray-900 dark:text-white transition-colors pb-20">
       <Navbar />
       <div className="mx-auto max-w-[800px] px-6 pt-[120px] md:pt-[160px] lg:px-10">
+        <div className="mb-4">
+          <BackButton />
+        </div>
         <div className="mb-10">
           <h1 className="text-[32px] sm:text-[40px] font-medium leading-[1.1] tracking-[-0.03em] text-gray-900 dark:text-white">
             Settings

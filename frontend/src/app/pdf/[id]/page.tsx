@@ -2,6 +2,7 @@ import { Navbar } from "../../../components/Navbar";
 import { AddToCartButton } from "../../../components/AddToCartButton";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import BackButton from "../../../components/BackButton";
 
 const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
 
@@ -49,13 +50,7 @@ export default async function PdfDetailPage({ params }: { params: Promise<{ id: 
 
       <div className="mx-auto max-w-[1200px] px-6 pt-[120px] md:pt-[160px] lg:px-10">
         <div className="mb-8">
-          <Link href="/" className="inline-flex items-center gap-2 font-bold text-[12px] uppercase tracking-[0.16em] text-gray-500 dark:text-white/50 hover:text-gray-900 dark:hover:text-white transition-colors">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4">
-              <path d="M19 12H5"></path>
-              <path d="M12 19l-7-7 7-7"></path>
-            </svg>
-            Back to Library
-          </Link>
+          <BackButton />
         </div>
 
         <div className="grid gap-12 lg:grid-cols-[1fr_400px]">
