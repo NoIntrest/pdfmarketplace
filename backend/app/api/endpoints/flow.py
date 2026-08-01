@@ -93,11 +93,32 @@ async def verify_signature(request: VerifySignatureRequest, db: AsyncSession = D
             logging.error(f"Signature mismatch: {str(e)}")
             raise HTTPException(status_code=400, detail="Invalid payment signature")
         
-        # 2. Fetch PDFs to calculate amount and store purchases
+        # 2. Fetch actual payment details from Razorpay to prevent amount tampering
+        try:
+            payment = razorpay_client.payment.fetch(request.razorpay_payment_id)
+        except Exception as e:
+            import logging
+            logging.error(f"Failed to fetch payment details from Razorpay: {str(e)}")
+            raise HTTPException(status_code=400, detail="Could not verify payment details with Razorpay")
+
+        actual_amount_paid_paise = payment.get("amount", 0)
+        
+        # 3. Fetch PDFs to calculate expected amount
         pdf_ids = [item.id for item in request.items]
         result = await db.execute(select(PDF).where(PDF.id.in_(pdf_ids)))
         pdfs = result.scalars().all()
 
+        if len(pdfs) != len(pdf_ids):
+            raise HTTPException(status_code=400, detail="One or more items in cart are invalid")
+
+        expected_amount_inr = sum(pdf.price for pdf in pdfs)
+        expected_amount_paise = int(expected_amount_inr * 100)
+
+        # 4. Verify that the paid amount matches the expected amount
+        if actual_amount_paid_paise < expected_amount_paise:
+            raise HTTPException(status_code=400, detail="Payment amount is less than the expected amount")
+
+        # 5. Store purchases
         for pdf in pdfs:
             purchase = Purchase(
                 id=str(uuid.uuid4()),
