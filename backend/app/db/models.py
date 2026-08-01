@@ -29,6 +29,7 @@ class User(Base):
 
     id = Column(String, primary_key=True, index=True)
     name = Column(String, index=True)
+    username = Column(String, unique=True, index=True, nullable=True)
     email = Column(String, unique=True, index=True)
     role = Column(ENUM(UserRoleEnum, name="UserRole"), default=UserRoleEnum.USER)
     createdAt = Column(DateTime, default=datetime.datetime.utcnow)

@@ -96,9 +96,9 @@ function NavbarContent() {
               )}
               <Link href="/library" className="hover:text-gray-900 dark:hover:text-white transition-colors">Library</Link>
               <button onClick={logout} className="hover:text-gray-900 dark:hover:text-white transition-colors">Logout</button>
-              <div className="h-9 w-9 rounded-full bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 overflow-hidden flex items-center justify-center font-bold text-gray-800 dark:text-white uppercase" title={user.name}>
+              <Link href="/profile" className="h-9 w-9 rounded-full bg-gray-100 dark:bg-white/10 border border-gray-200 dark:border-white/10 overflow-hidden flex items-center justify-center font-bold text-gray-800 dark:text-white uppercase hover:ring-2 hover:ring-[#5ce1aa] transition-all cursor-pointer" title={user.name}>
                 {user.name.charAt(0)}
-              </div>
+              </Link>
             </div>
           ) : (
             <div className="hidden lg:flex items-center gap-2 text-gray-700 dark:text-white/80 font-semibold text-[15px]">

@@ -14,12 +14,39 @@ class UserMeResponse(BaseModel):
     id: str
     email: str
     name: str
+    username: str | None = None
     role: str
     
     model_config = ConfigDict(from_attributes=True)
 
 @router.get("/profile", response_model=UserMeResponse)
 async def read_users_me(current_user: User = Depends(get_current_user)):
+    return current_user
+
+class UserUpdate(BaseModel):
+    name: str | None = None
+    username: str | None = None
+
+@router.put("/profile", response_model=UserMeResponse)
+async def update_users_me(
+    update_data: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db)
+):
+    # Check if username is taken by someone else
+    if update_data.username and update_data.username != current_user.username:
+        result = await db.execute(select(User).where(User.username == update_data.username))
+        if result.scalars().first():
+            raise HTTPException(status_code=400, detail="Username is already taken")
+            
+    if update_data.name is not None:
+        current_user.name = update_data.name
+    if update_data.username is not None:
+        current_user.username = update_data.username
+        
+    db.add(current_user)
+    await db.commit()
+    await db.refresh(current_user)
     return current_user
 
 @router.get("/library", response_model=List[PDFResponse])
