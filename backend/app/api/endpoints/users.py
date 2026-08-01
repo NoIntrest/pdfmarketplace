@@ -3,7 +3,7 @@ from app.db.models import User, Purchase, PDF
 from app.api.dependencies import get_current_user
 from app.db.database import get_db
 from app.schemas.pdf import PDFResponse
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
 from typing import List
@@ -13,10 +13,22 @@ router = APIRouter()
 class UserMeResponse(BaseModel):
     id: str
     email: str
-    name: str
+    name: str = "User"
     username: str | None = None
-    role: str
+    role: str = "USER"
     
+    @field_validator("role", mode="before")
+    @classmethod
+    def validate_role(cls, v):
+        if hasattr(v, "value"):
+            return str(v.value)
+        return str(v) if v else "USER"
+
+    @field_validator("name", mode="before")
+    @classmethod
+    def validate_name(cls, v):
+        return v if v else "User"
+        
     model_config = ConfigDict(from_attributes=True)
 
 @router.get("/profile", response_model=UserMeResponse)
