@@ -19,6 +19,7 @@ export default function AdminPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [pdfs, setPdfs] = useState<any[]>([]);
   const [isLoadingCats, setIsLoadingCats] = useState(true);
+  const [stats, setStats] = useState<any>(null);
 
   // Category Form State
   const [catName, setCatName] = useState("");
@@ -57,15 +58,29 @@ export default function AdminPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [catsRes, pdfsRes] = await Promise.all([
+        const fetchPromises: Promise<any>[] = [
           fetch(`${API_BASE_URL}/pdfs/categories`),
           fetch(`${API_BASE_URL}/pdfs/`)
-        ]);
-        if (catsRes.ok) {
+        ];
+        
+        if (token) {
+          fetchPromises.push(
+            fetch(`${API_BASE_URL}/admin/stats`, {
+              headers: { "Authorization": `Bearer ${token}` }
+            })
+          );
+        }
+
+        const [catsRes, pdfsRes, statsRes] = await Promise.all(fetchPromises);
+        
+        if (catsRes?.ok) {
           setCategories(await catsRes.json());
         }
-        if (pdfsRes.ok) {
+        if (pdfsRes?.ok) {
           setPdfs(await pdfsRes.json());
+        }
+        if (statsRes?.ok) {
+          setStats(await statsRes.json());
         }
       } catch (e) {
         console.error("Failed to fetch data", e);
@@ -73,8 +88,11 @@ export default function AdminPage() {
         setIsLoadingCats(false);
       }
     };
-    fetchData();
-  }, [API_BASE_URL]);
+    
+    if (!loading) {
+      fetchData();
+    }
+  }, [API_BASE_URL, token, loading]);
 
   if (loading || !user || user.role?.toLowerCase() !== "admin") {
     return <div className="min-h-screen flex items-center justify-center pt-24 text-gray-500 font-medium">Loading...</div>;
@@ -273,9 +291,71 @@ export default function AdminPage() {
           </Link>
         </div>
         <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-gray-900 dark:text-white">Admin Dashboard</h1>
-        <p className="text-gray-600 dark:text-white/60 font-medium text-lg mb-12 max-w-2xl">
-          Manage your marketplace. Create categories and upload new high-fidelity PDFs.
+        <p className="text-gray-600 dark:text-white/60 font-medium text-lg mb-8 max-w-2xl">
+          Manage your marketplace. Create categories, upload new high-fidelity PDFs, and monitor sales.
         </p>
+
+        {/* Analytics Dashboard */}
+        <div className="mb-12">
+          <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">Overview</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-semibold text-gray-500 dark:text-white/50">Total Income (Today)</p>
+                <div className="w-8 h-8 rounded-full bg-[#5ce1aa]/10 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-[#2ba374]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+              </div>
+              <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats ? `$${stats.totalIncomeToday.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
+              </h3>
+            </div>
+            
+            <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-semibold text-gray-500 dark:text-white/50">Total Income (This Month)</p>
+                <div className="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-900/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-blue-500 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+              </div>
+              <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats ? `$${stats.totalIncomeThisMonth.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
+              </h3>
+            </div>
+
+            <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-semibold text-gray-500 dark:text-white/50">Total Income (All Time)</p>
+                <div className="w-8 h-8 rounded-full bg-purple-50 dark:bg-purple-900/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-purple-500 dark:text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
+                  </svg>
+                </div>
+              </div>
+              <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats ? `$${stats.totalIncomeAllTime.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}` : "..."}
+              </h3>
+            </div>
+
+            <div className="bg-white dark:bg-[#0a0a0a] border border-gray-200 dark:border-white/10 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+              <div className="flex items-center justify-between mb-2">
+                <p className="text-sm font-semibold text-gray-500 dark:text-white/50">Total PDFs Sold</p>
+                <div className="w-8 h-8 rounded-full bg-yellow-50 dark:bg-yellow-900/20 flex items-center justify-center">
+                  <svg className="w-4 h-4 text-yellow-600 dark:text-yellow-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                  </svg>
+                </div>
+              </div>
+              <h3 className="text-3xl font-bold text-gray-900 dark:text-white">
+                {stats ? stats.totalPdfsSold.toLocaleString() : "..."}
+              </h3>
+            </div>
+          </div>
+        </div>
 
         <div className="grid md:grid-cols-2 gap-8">
           

@@ -168,30 +168,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {mounted && (
-          <div className="bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-2xl shadow-sm overflow-hidden mb-8">
-            <div className="p-6 sm:p-8 flex items-center justify-between">
-              <div>
-                <h2 className="text-xl font-semibold mb-2">Appearance</h2>
-                <p className="text-gray-600 dark:text-white/60 text-sm">Customize the theme color.</p>
-              </div>
-              <div className="flex bg-gray-100 dark:bg-white/10 rounded-xl p-1 flex-shrink-0">
-                <button 
-                  onClick={() => setTheme('light')} 
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${theme === 'light' ? 'bg-white shadow-sm text-gray-900' : 'text-gray-600 dark:text-white/60'}`}
-                >
-                  Light
-                </button>
-                <button 
-                  onClick={() => setTheme('dark')} 
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${theme === 'dark' ? 'bg-[#222] shadow-sm text-white' : 'text-gray-600 dark:text-white/60'}`}
-                >
-                  Dark
-                </button>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </main>
   );
