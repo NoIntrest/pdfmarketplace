@@ -33,7 +33,12 @@ async def global_exception_handler(request: Request, exc: Exception):
     import traceback
     import sys
     print(f"Unhandled Error on {request.url}:\n{traceback.format_exc()}\n", file=sys.stderr)
-    return JSONResponse(status_code=500, content={"detail": f"Internal Server Error: {str(exc)}"})
+    origin = request.headers.get("origin", "https://pdfmarketplace-rho.vercel.app")
+    return JSONResponse(
+        status_code=500, 
+        content={"detail": f"Internal Server Error: {str(exc)}"},
+        headers={"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true"}
+    )
 
 # Set all CORS enabled origins
 app.add_middleware(
