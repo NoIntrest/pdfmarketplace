@@ -56,9 +56,9 @@ export default function SignupPage() {
 
   return (
     <main className="min-h-screen bg-[#fafafa] dark:bg-[#050505] text-gray-900 dark:text-white transition-colors py-24 px-6 relative overflow-hidden flex flex-col items-center justify-center">
-      {/* Background Orbs */}
-      <div className="absolute top-10 left-10 w-96 h-96 bg-accent rounded-full filter blur-[150px] opacity-20"></div>
-      <div className="absolute bottom-10 right-10 w-96 h-96 bg-accent-deep rounded-full filter blur-[150px] opacity-20"></div>
+      {/* Background Orbs (Optimized for performance) */}
+      <div className="absolute top-10 left-10 w-[500px] h-[500px] bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-accent/20 to-transparent rounded-full opacity-50 pointer-events-none"></div>
+      <div className="absolute bottom-10 right-10 w-[500px] h-[500px] bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-accent-deep/20 to-transparent rounded-full opacity-50 pointer-events-none"></div>
 
       <div className="w-full max-w-md relative z-10 px-4 sm:px-0">
         <div className="mb-4">

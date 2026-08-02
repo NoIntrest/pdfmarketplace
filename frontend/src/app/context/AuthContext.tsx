@@ -33,22 +33,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const fetchBackendUser = async (access_token: string, supabaseUser: any) => {
       try {
-        const headers = { Authorization: `Bearer ${access_token}` };
-        // Fetch profile and purchases in parallel
         const [profileRes, purchasesRes] = await Promise.all([
-          fetch(`${API_BASE_URL}/users/profile`, { headers }),
-          fetch(`${API_BASE_URL}/users/library`, { headers }),
+          fetch(`${API_BASE_URL}/users/profile`, { headers: { Authorization: `Bearer ${access_token}` } }),
+          fetch(`${API_BASE_URL}/users/library`, { headers: { Authorization: `Bearer ${access_token}` } }).catch(() => null)
         ]);
-
+        
         if (!profileRes.ok) throw new Error(`HTTP ${profileRes.status}`);
         const data = await profileRes.json();
-
-        // Process purchases (non-blocking)
-        try {
-          const purchasesData: { id: string }[] = purchasesRes.ok ? await purchasesRes.json() : [];
-          setPurchasedIds(purchasesData.map(p => p.id));
-        } catch (e) {
-          console.error("Failed to parse purchases", e);
+        
+        if (purchasesRes && purchasesRes.ok) {
+          const purchasesData = await purchasesRes.json();
+          setPurchasedIds(purchasesData.map((p: any) => p.id));
         }
 
         return {

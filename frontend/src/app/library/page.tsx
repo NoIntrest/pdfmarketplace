@@ -140,12 +140,15 @@ export default function LibraryPage() {
                 href={activeTab === "purchases" ? `/read/${pdf.id}` : `/pdf/${pdf.id}`} 
                 className="group relative flex flex-col rounded-[24px] bg-white dark:bg-[#111111] p-6 transition-all duration-300 hover:bg-gray-50 dark:hover:bg-white/5 hover:-translate-y-1 hover:shadow-2xl dark:hover:shadow-white/5 cursor-pointer h-full border border-gray-200 dark:border-white/10"
               >
-                <div 
-                  className="aspect-[3/4] w-full overflow-hidden rounded-[16px] bg-gray-100 dark:bg-white/5 border border-gray-100 dark:border-white/10 mb-6 bg-cover bg-center transition-transform duration-500 group-hover:scale-[1.02]"
-                  style={{
-                    backgroundImage: pdf.coverImageUrl ? `url(${pdf.coverImageUrl})` : undefined,
-                  }}
-                >
+                <div className="aspect-[3/4] w-full overflow-hidden rounded-[16px] bg-gray-100 dark:bg-white/5 border border-gray-100 dark:border-white/10 mb-6 relative">
+                  {pdf.coverImageUrl && (
+                    <img 
+                      src={pdf.coverImageUrl} 
+                      alt={pdf.title}
+                      loading="lazy"
+                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                    />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 flex items-end justify-center pb-6">
                     <span className="bg-white/90 dark:bg-white/20 backdrop-blur-md text-gray-900 dark:text-white px-4 py-2 rounded-full text-sm font-medium border border-white/20 dark:border-white/30 flex items-center gap-2">
                       {activeTab === "purchases" ? "Read Now" : "View Details"}

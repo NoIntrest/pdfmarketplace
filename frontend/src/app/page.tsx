@@ -5,7 +5,7 @@ import { apiFetch } from "../lib/api";
 import { APP_NAME } from "../lib/config";
 import type { Category, DisplayDocument, Pdf } from "../lib/types";
 
-export const revalidate = 60; // ISR: regenerate page every 60 seconds
+export const dynamic = 'force-dynamic';
 
 type MarketplaceData = {
   apiAvailable: boolean;
@@ -45,8 +45,8 @@ function createDisplayDocuments(
 async function getMarketplaceData(): Promise<MarketplaceData> {
   try {
     const [categories, pdfs] = await Promise.all([
-      apiFetch<Category[]>("/pdfs/categories", { next: { revalidate: 60 } } as RequestInit),
-      apiFetch<Pdf[]>("/pdfs", { next: { revalidate: 60 } } as RequestInit),
+      apiFetch<Category[]>("/pdfs/categories", { cache: "no-store" }),
+      apiFetch<Pdf[]>("/pdfs", { cache: "no-store" }),
     ]);
 
     if (categories.length === 0 && pdfs.length === 0) {

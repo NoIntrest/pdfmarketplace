@@ -21,7 +21,7 @@ type Pdf = {
 
 async function getPdfDetails(id: string): Promise<Pdf> {
   const url = `${API_BASE_URL}/pdfs/${id}`;
-  const res = await fetch(url, { next: { revalidate: 60 } });
+  const res = await fetch(url, { cache: "no-store" });
   if (!res.ok) {
     if (res.status === 404) notFound();
     throw new Error("Failed to fetch PDF");
