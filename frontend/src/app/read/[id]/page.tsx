@@ -120,14 +120,24 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
         <div className="flex items-center gap-4">
           <button
             onClick={() => setIsScrollView(!isScrollView)}
-            className="flex items-center gap-2 rounded-full bg-gray-100 dark:bg-white/10 px-3 py-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-gray-700 dark:text-white/80 hover:bg-gray-200 dark:hover:bg-white/20 transition-colors border border-gray-200 dark:border-white/10"
+            className="flex items-center gap-2 rounded-lg bg-[#5ce1aa] px-4 py-2 text-xs font-bold uppercase tracking-wider text-black hover:bg-[#4bcc96] transition-all shadow-md active:scale-95"
           >
-            {isScrollView ? "Single Page" : "Scroll View"}
+            {isScrollView ? (
+              <>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                Single Page
+              </>
+            ) : (
+              <>
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+                Scroll View
+              </>
+            )}
           </button>
-          <div className="hidden sm:flex items-center gap-2 rounded-full bg-accent/10 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-accent border border-accent/20">
-            <span className="h-1.5 w-1.5 rounded-full bg-accent animate-pulse"></span>
-            Encrypted Connection
-          </div>
         </div>
       </header>
 
