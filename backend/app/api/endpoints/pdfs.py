@@ -51,7 +51,7 @@ async def create_category(category_in: CategoryCreate, db: AsyncSession = Depend
 
 # --- PDFs ---
 
-@router.get("", response_model=List[PDFResponse])
+@router.get("/", response_model=List[PDFResponse])
 async def get_pdfs(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=100),
