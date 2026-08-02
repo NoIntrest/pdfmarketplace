@@ -61,7 +61,7 @@ export default function AdminPage() {
       try {
         const fetchPromises: Promise<any>[] = [
           fetch(`${API_BASE_URL}/pdfs/categories`),
-          fetch(`${API_BASE_URL}/pdfs/`)
+          fetch(`${API_BASE_URL}/pdfs`)
         ];
         
         if (token) {
