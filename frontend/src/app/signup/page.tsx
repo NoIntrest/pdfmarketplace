@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { supabase } from "../context/supabaseClient";
 import BackButton from "../../components/BackButton";
+import { APP_NAME } from "../../lib/config";
 
 export default function SignupPage() {
   const [loading, setLoading] = useState(false);
@@ -59,19 +60,19 @@ export default function SignupPage() {
       <div className="absolute top-10 left-10 w-96 h-96 bg-accent rounded-full filter blur-[150px] opacity-20"></div>
       <div className="absolute bottom-10 right-10 w-96 h-96 bg-accent-deep rounded-full filter blur-[150px] opacity-20"></div>
 
-      <div className="w-full max-w-md relative z-10">
+      <div className="w-full max-w-md relative z-10 px-4 sm:px-0">
         <div className="mb-4">
           <BackButton />
         </div>
         <div className="mb-8 text-center">
           <Link href="/" className="text-3xl font-semibold text-gray-900 dark:text-white drop-shadow-md tracking-tight inline-block mb-6">
-            Precision
+            {APP_NAME}
           </Link>
           <h1 className="text-2xl font-medium text-gray-900 dark:text-white tracking-tight">Create an account</h1>
           <p className="text-gray-500 dark:text-white/50 mt-2 text-sm">Sign up to get started</p>
         </div>
 
-        <div className="bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-[24px] p-8 shadow-2xl flex flex-col gap-5">
+        <div className="bg-white dark:bg-[#111111] border border-gray-200 dark:border-white/10 rounded-[24px] p-5 sm:p-8 shadow-2xl flex flex-col gap-5">
           {error && (
             <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/30 text-red-200 text-sm text-center">
               {error}

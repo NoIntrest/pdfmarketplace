@@ -51,7 +51,7 @@ async def create_category(category_in: CategoryCreate, db: AsyncSession = Depend
 
 # --- PDFs ---
 
-@router.get("/", response_model=List[PDFResponse])
+@router.get("", response_model=List[PDFResponse])
 async def get_pdfs(
     skip: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=100),
@@ -70,18 +70,22 @@ async def get_pdf(pdf_id: str, db: AsyncSession = Depends(get_db)):
 
 @router.get("/{pdf_id}/read")
 async def read_pdf(pdf_id: str, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    # Verify user purchased this PDF
-    result = await db.execute(
-        select(Purchase).filter(Purchase.pdfId == pdf_id, Purchase.userId == current_user.id)
-    )
-    purchase = result.scalars().first()
-    if not purchase:
-        raise HTTPException(status_code=403, detail="You must purchase this PDF to read it")
-
     pdf_result = await db.execute(select(PDF).filter(PDF.id == pdf_id))
     pdf = pdf_result.scalars().first()
+    
     if not pdf or not pdf.storagePath:
         raise HTTPException(status_code=404, detail="PDF file not found")
+
+    # Verify user purchased this PDF, unless it's free
+    if pdf.price > 0:
+        result = await db.execute(
+            select(Purchase).filter(Purchase.pdfId == pdf_id, Purchase.userId == current_user.id)
+        )
+        purchase = result.scalars().first()
+        if not purchase:
+            raise HTTPException(status_code=403, detail="You must purchase this PDF to read it")
+
+
 
     from app.core.supabase import supabase_client
     

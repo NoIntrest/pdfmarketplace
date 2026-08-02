@@ -1,1 +1,18 @@
 backend/.env
+backend/venv/
+frontend/.env.local
+frontend/.next/
+.next/
+frontend/node_modules/
+node_modules/
+__pycache__/
+*.pyc
+*.log
+logs/
+# Local test artifacts
+*.log
+test_*.pyc
+pytest_cache/
+.pytest_cache/
+coverage/
+.coverage

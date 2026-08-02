@@ -5,16 +5,8 @@ import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Navbar } from "../../components/Navbar";
-
-interface Pdf {
-  id: string;
-  title: string;
-  description: string;
-  price: number;
-  coverImageUrl?: string;
-  pageCount: number;
-  slug: string;
-}
+import { apiFetch, authHeaders } from "../../lib/api";
+import type { Pdf } from "../../lib/types";
 
 export default function LibraryPage() {
   const { user, token, loading } = useAuth();
@@ -34,24 +26,17 @@ export default function LibraryPage() {
     if (user && token) {
       const fetchData = async () => {
         try {
-          const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-          
-          const [purchasesRes, bookmarksRes] = await Promise.all([
-            fetch(`${API_BASE_URL}/users/library`, {
-              headers: { "Authorization": `Bearer ${token}` }
+          const [purchasesData, bookmarksData] = await Promise.all([
+            apiFetch<Pdf[]>("/users/library", {
+              headers: authHeaders(token),
             }),
-            fetch(`${API_BASE_URL}/users/saved`, {
-              headers: { "Authorization": `Bearer ${token}` }
+            apiFetch<Pdf[]>("/users/saved", {
+              headers: authHeaders(token),
             })
           ]);
-          
-          if (purchasesRes.ok) {
-            setPurchases(await purchasesRes.json());
-          }
-          
-          if (bookmarksRes.ok) {
-            setBookmarks(await bookmarksRes.json());
-          }
+
+          setPurchases(purchasesData);
+          setBookmarks(bookmarksData);
         } catch (error) {
           console.error("Error fetching library data:", error);
         } finally {

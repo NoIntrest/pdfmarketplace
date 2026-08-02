@@ -2,32 +2,41 @@
 
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../app/context/AuthContext";
+import { apiFetch, authHeaders } from "../lib/api";
+import type { Pdf } from "../lib/types";
 
 export function BookmarkButton({ 
   documentId, 
-  title 
+  title,
+  initialBookmarked,
+  onBookmarkChange,
 }: { 
   documentId: string;
   title: string;
+  initialBookmarked?: boolean;
+  onBookmarkChange?: (documentId: string, isBookmarked: boolean) => void;
 }) {
   const { user, token, loading } = useAuth();
-  const [isBookmarked, setIsBookmarked] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isBookmarked, setIsBookmarked] = useState(initialBookmarked ?? false);
+  const [isLoading, setIsLoading] = useState(initialBookmarked === undefined);
 
   useEffect(() => {
+    if (initialBookmarked !== undefined) {
+      setIsBookmarked(initialBookmarked);
+      setIsLoading(false);
+    }
+  }, [initialBookmarked]);
+
+  useEffect(() => {
+    if (initialBookmarked !== undefined) return;
+
     if (user && token) {
       const fetchBookmarks = async () => {
         try {
-          const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-          const res = await fetch(`${API_BASE_URL}/users/saved`, {
-            headers: {
-              "Authorization": `Bearer ${token}`
-            }
+          const data = await apiFetch<Pdf[]>("/users/saved", {
+            headers: authHeaders(token),
           });
-          if (res.ok) {
-            const data = await res.json();
-            setIsBookmarked(data.some((b: any) => b.id === documentId));
-          }
+          setIsBookmarked(data.some((bookmark) => bookmark.id === documentId));
         } catch (error) {
           console.error("Error fetching bookmarks:", error);
         } finally {
@@ -38,7 +47,7 @@ export function BookmarkButton({
     } else if (!loading) {
       setIsLoading(false);
     }
-  }, [user, token, loading, documentId]);
+  }, [initialBookmarked, user, token, loading, documentId]);
 
   const toggleBookmark = async (e: React.MouseEvent) => {
     e.preventDefault(); // Prevent navigating if wrapped in a link
@@ -50,27 +59,22 @@ export function BookmarkButton({
     }
 
     setIsLoading(true);
-    const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
 
     try {
       if (isBookmarked) {
-        // Remove bookmark
-        const res = await fetch(`${API_BASE_URL}/users/saved/${documentId}`, {
+        await apiFetch<unknown>(`/users/saved/${documentId}`, {
           method: "DELETE",
-          headers: {
-            "Authorization": `Bearer ${token}`
-          }
+          headers: authHeaders(token),
         });
-        if (res.ok) setIsBookmarked(false);
+        setIsBookmarked(false);
+        onBookmarkChange?.(documentId, false);
       } else {
-        // Add bookmark
-        const res = await fetch(`${API_BASE_URL}/users/saved/${documentId}`, {
+        await apiFetch<unknown>(`/users/saved/${documentId}`, {
           method: "POST",
-          headers: {
-            "Authorization": `Bearer ${token}`
-          }
+          headers: authHeaders(token),
         });
-        if (res.ok) setIsBookmarked(true);
+        setIsBookmarked(true);
+        onBookmarkChange?.(documentId, true);
       }
     } catch (error) {
       console.error("Error toggling bookmark:", error);

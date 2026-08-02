@@ -1,14 +1,15 @@
 "use client";
+import { API_BASE_URL } from "@/lib/config";
 
 import React, { useEffect, useState, use } from "react";
 import { useAuth } from "../../context/AuthContext";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Document, Page, pdfjs } from 'react-pdf';
-import 'react-pdf/dist/Page/AnnotationLayer.css';
-import 'react-pdf/dist/Page/TextLayer.css';
+import dynamic from "next/dynamic";
 
-pdfjs.GlobalWorkerOptions.workerSrc = `//unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
+const PDFViewer = dynamic(() => import("../../../components/PDFViewer"), {
+  ssr: false,
+});
 
 export default function ReaderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -36,7 +37,7 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
     if (user && token && id) {
       const fetchPdf = async () => {
         try {
-          const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
+
           const res = await fetch(`${API_BASE_URL}/pdfs/${id}/read`, {
             headers: {
               "Authorization": `Bearer ${token}`
@@ -52,8 +53,8 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
           
           const data = await res.json();
           setPdfUrl(data.signed_url);
-        } catch (err: any) {
-          setError(err.message);
+        } catch (err: unknown) {
+          setError(err instanceof Error ? err.message : String(err));
         } finally {
           setIsLoading(false);
         }
@@ -137,47 +138,13 @@ export default function ReaderPage({ params }: { params: Promise<{ id: string }>
           onContextMenu={(e) => e.preventDefault()}
         >
           {pdfUrl ? (
-            <Document
-              file={pdfUrl}
-              onLoadSuccess={onDocumentLoadSuccess}
-              loading={
-                <div className="flex flex-col items-center justify-center h-full gap-4 text-gray-500">
-                  <svg className="animate-spin h-8 w-8 text-[#5ce1aa]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <circle cx="12" cy="12" r="10" className="opacity-25" />
-                    <path d="M4 12a8 8 0 018-8v8H4z" className="opacity-75" />
-                  </svg>
-                  <p className="font-mono text-sm tracking-widest uppercase">Loading Document...</p>
-                </div>
-              }
-              error={
-                <div className="text-red-500 font-medium p-4 bg-red-500/10 rounded-xl">
-                  Failed to load PDF.
-                </div>
-              }
-            >
-              {isScrollView && numPages ? (
-                <div className="flex flex-col items-center gap-6">
-                  {Array.from(new Array(numPages), (el, index) => (
-                    <Page 
-                      key={`page_${index + 1}`}
-                      pageNumber={index + 1} 
-                      renderTextLayer={false}
-                      renderAnnotationLayer={false}
-                      className="shadow-xl rounded-sm overflow-hidden bg-white"
-                      width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 32 : 600, 800)}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <Page 
-                  pageNumber={pageNumber} 
-                  renderTextLayer={false}
-                  renderAnnotationLayer={false}
-                  className="shadow-xl rounded-sm overflow-hidden bg-white"
-                  width={Math.min(typeof window !== 'undefined' ? window.innerWidth - 32 : 600, 800)}
-                />
-              )}
-            </Document>
+            <PDFViewer
+              pdfUrl={pdfUrl}
+              isScrollView={isScrollView}
+              numPages={numPages}
+              pageNumber={pageNumber}
+              onDocumentLoadSuccess={onDocumentLoadSuccess}
+            />
           ) : null}
         </div>
 

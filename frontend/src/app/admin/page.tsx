@@ -1,10 +1,10 @@
 "use client";
+import { API_BASE_URL } from "@/lib/config";
 
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../context/supabaseClient";
-import Link from "next/link";
 import BackButton from "../../components/BackButton";
 
 type Category = {
@@ -48,7 +48,7 @@ export default function AdminPage() {
   const [editLoading, setEditLoading] = useState(false);
   const [editMessage, setEditMessage] = useState("");
 
-  const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
+
 
   useEffect(() => {
     if (!loading && (!user || user.role?.toLowerCase() !== "admin")) {
@@ -428,7 +428,7 @@ export default function AdminPage() {
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-bold text-gray-700 dark:text-white/80 mb-2">Category</label>
                   <select
@@ -585,7 +585,7 @@ export default function AdminPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-bold text-gray-900 dark:text-white mb-2">Category</label>
                   <select

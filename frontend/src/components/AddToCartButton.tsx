@@ -20,7 +20,7 @@ export function AddToCartButton({ document, variant = "small" }: AddToCartButton
   const { purchasedIds } = useAuth();
   const router = useRouter();
 
-  const isPurchased = purchasedIds?.includes(document.id);
+  const isPurchased = purchasedIds?.includes(document.id) || document.price === 0;
 
   if (variant === "large") {
     if (isPurchased) {

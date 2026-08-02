@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from "../../lib/config";
 
 export type CartItem = {
   id: string;
@@ -28,10 +29,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setIsMounted(true);
-    const saved = localStorage.getItem("precision-cart");
+    const saved =
+      localStorage.getItem(CART_STORAGE_KEY) ||
+      localStorage.getItem(LEGACY_CART_STORAGE_KEY);
     if (saved) {
       try {
         setItems(JSON.parse(saved));
+        localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
       } catch (e) {
         console.error("Failed to parse cart data", e);
       }
@@ -40,7 +44,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (isMounted) {
-      localStorage.setItem("precision-cart", JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items));
     }
   }, [items, isMounted]);
 

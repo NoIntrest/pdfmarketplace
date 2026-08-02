@@ -1,4 +1,5 @@
 "use client";
+import { API_BASE_URL } from "@/lib/config";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { supabase } from "./supabaseClient";
@@ -7,6 +8,7 @@ type User = {
   id: string; // Supabase user ID is a UUID string
   email: string;
   name: string;
+  username?: string;
   role: string;
 };
 
@@ -26,41 +28,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [purchasedIds, setPurchasedIds] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [backendError, setBackendError] = useState<string | null>(null);
-
   useEffect(() => {
-    const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
+
 
     const fetchBackendUser = async (access_token: string, supabaseUser: any) => {
       try {
-        const data = await new Promise<any>((resolve, reject) => {
-          const xhr = new XMLHttpRequest();
-          xhr.open('GET', `${API_BASE_URL}/users/profile`);
-          xhr.setRequestHeader('Authorization', `Bearer ${access_token}`);
-          xhr.onload = () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              resolve(JSON.parse(xhr.responseText));
-            } else {
-              reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText}`));
-            }
-          };
-          xhr.onerror = () => reject(new Error('Network error'));
-          xhr.send();
+        const res = await fetch(`${API_BASE_URL}/users/profile`, {
+          headers: { Authorization: `Bearer ${access_token}` }
         });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
         
         // Fetch purchases
         try {
-          const purchasesData = await new Promise<any[]>((resolve, reject) => {
-            const xhr = new XMLHttpRequest();
-            xhr.open('GET', `${API_BASE_URL}/users/library`);
-            xhr.setRequestHeader('Authorization', `Bearer ${access_token}`);
-            xhr.onload = () => {
-              if (xhr.status >= 200 && xhr.status < 300) resolve(JSON.parse(xhr.responseText));
-              else resolve([]); // default to empty if failed
-            };
-            xhr.onerror = () => resolve([]);
-            xhr.send();
+          const purchasesRes = await fetch(`${API_BASE_URL}/users/library`, {
+            headers: { Authorization: `Bearer ${access_token}` }
           });
+          const purchasesData: { id: string }[] = purchasesRes.ok ? await purchasesRes.json() : [];
+
           setPurchasedIds(purchasesData.map(p => p.id));
         } catch (e) {
           console.error("Failed to fetch purchases", e);
@@ -72,9 +57,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           name: data.name,
           role: data.role
         };
-      } catch (e: any) {
+      } catch (e: unknown) {
         console.error("Failed to fetch backend user", e);
-        setBackendError(e.message || "Unknown backend error");
       }
       return {
         id: supabaseUser.id,
@@ -132,11 +116,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider value={{ token, user, purchasedIds, login, logout, loading }}>
-      {backendError && (
-        <div style={{ position: 'fixed', top: 0, left: 0, right: 0, background: 'red', color: 'white', padding: '10px', zIndex: 9999, textAlign: 'center', fontWeight: 'bold' }}>
-          Backend Error: {backendError}
-        </div>
-      )}
       {children}
     </AuthContext.Provider>
   );

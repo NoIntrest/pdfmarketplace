@@ -7,14 +7,14 @@ import { useAuth } from "../app/context/AuthContext";
 import { BookmarkButton } from "./BookmarkButton";
 import { ContinueReading } from "./ContinueReading";
 import { AddToCartButton } from "./AddToCartButton";
+import { apiFetch, authHeaders } from "../lib/api";
+import type { Category, DisplayDocument } from "../lib/types";
 
 const priceFormatter = new Intl.NumberFormat("en-IN", {
   style: "currency",
   currency: "INR",
   maximumFractionDigits: 0,
 });
-
-type DisplayDocument = any;
 
 function coverStyle(index: number) {
   const backgrounds = [
@@ -44,14 +44,15 @@ function Icon({ name, className = "h-4 w-4" }: { name: string; className?: strin
   return null;
 }
 
-function HomepageLibraryContent({ initialDocuments, categories = [] }: { initialDocuments: DisplayDocument[], categories?: any[] }) {
+function HomepageLibraryContent({ initialDocuments, categories = [], apiAvailable = true }: { initialDocuments: DisplayDocument[], categories?: Category[], apiAvailable?: boolean }) {
   const { user, token } = useAuth();
   const searchParams = useSearchParams();
   const searchQuery = searchParams?.get("q") || "";
   
-  const [activeTab, setActiveTab] = useState<"all" | "bookmarked" | "history">("all");
+  const [activeTab, setActiveTab] = useState<"all" | "bookmarked">("all");
   const [activeCategory, setActiveCategory] = useState<string>("all-documents");
   const [bookmarks, setBookmarks] = useState<DisplayDocument[]>([]);
+  const [bookmarkIds, setBookmarkIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(false);
   const [sortOrder, setSortOrder] = useState<"newest" | "a-z" | "z-a" | "price-low" | "price-high">("newest");
   const [filterMode, setFilterMode] = useState<"all" | "free" | "paid">("all");
@@ -66,23 +67,51 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
   }, [searchParams]);
 
   useEffect(() => {
-    if (activeTab === "bookmarked" && user && token) {
-      setLoading(true);
-      const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-      fetch(`${API_BASE_URL}/users/saved`, {
-        headers: { "Authorization": `Bearer ${token}` }
-      })
-      .then(res => res.ok ? res.json() : [])
-      .then(data => {
-        setBookmarks(data.map((pdf: any) => ({
+    if (!user || !token) {
+      setBookmarks([]);
+      setBookmarkIds(new Set());
+      return;
+    }
+
+    let cancelled = false;
+    setLoading(activeTab === "bookmarked");
+
+    apiFetch<DisplayDocument[]>("/users/saved", {
+      headers: authHeaders(token),
+    })
+      .then((data) => {
+        if (cancelled) return;
+        setBookmarks(data.map((pdf) => ({
           ...pdf,
           eyebrow: "Saved Document",
         })));
+        setBookmarkIds(new Set(data.map((pdf) => pdf.id)));
       })
       .catch(console.error)
-      .finally(() => setLoading(false));
-    }
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, [activeTab, user, token]);
+
+  const handleBookmarkChange = (documentId: string, isBookmarked: boolean) => {
+    setBookmarkIds((current) => {
+      const next = new Set(current);
+      if (isBookmarked) {
+        next.add(documentId);
+      } else {
+        next.delete(documentId);
+      }
+      return next;
+    });
+
+    if (!isBookmarked) {
+      setBookmarks((current) => current.filter((document) => document.id !== documentId));
+    }
+  };
 
   const baseDocuments = activeTab === "bookmarked" ? bookmarks : initialDocuments;
 
@@ -147,12 +176,6 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
                   >
                     Wishlist
                   </button>
-                  <button 
-                    onClick={() => setActiveTab("history")}
-                    className={`px-4 py-2 rounded-full transition-all font-semibold ${activeTab === "history" ? "bg-[#5ce1aa] text-white shadow-sm" : "bg-gray-100 dark:bg-white/5 text-gray-600 dark:text-white/60 hover:bg-gray-200 dark:hover:bg-white/10"}`}
-                  >
-                    History
-                  </button>
                 </div>
               </div>
             </div>
@@ -179,7 +202,7 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
               <div className="relative">
                 <select
                   value={filterMode}
-                  onChange={(e) => setFilterMode(e.target.value as any)}
+                  onChange={(e) => setFilterMode(e.target.value as "all" | "free" | "paid")}
                   className="appearance-none flex items-center gap-2 rounded-full border border-gray-300 dark:border-white/20 bg-white dark:bg-[#1a1a1a] text-gray-900 dark:text-white pl-10 pr-8 py-2.5 transition-all hover:border-gray-400 dark:hover:border-white/40 focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] cursor-pointer"
                 >
                   <option value="all">All Prices</option>
@@ -197,7 +220,7 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
               <div className="relative">
                 <select
                   value={sortOrder}
-                  onChange={(e) => setSortOrder(e.target.value as any)}
+                  onChange={(e) => setSortOrder(e.target.value as "newest" | "a-z" | "z-a" | "price-low" | "price-high")}
                   className="appearance-none flex items-center gap-2 rounded-full border border-gray-300 dark:border-white/20 bg-white dark:bg-[#1a1a1a] text-gray-900 dark:text-white pl-10 pr-8 py-2.5 transition-all hover:border-gray-400 dark:hover:border-white/40 focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] cursor-pointer"
                 >
                   <option value="newest">Newest First</option>
@@ -218,13 +241,19 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
         </div>
 
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {loading ? (
+          {!apiAvailable ? (
+            <div className="col-span-full text-center text-red-500 py-20 border border-red-200 dark:border-red-900/30 rounded-[24px] bg-red-50 dark:bg-red-900/10 flex flex-col items-center">
+              <h3 className="text-lg font-bold mb-2">Unable to load documents</h3>
+              <p className="text-sm mb-4">Please check your connection and try again.</p>
+              <button onClick={() => window.location.reload()} className="px-4 py-2 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 font-bold rounded-lg hover:bg-red-200 dark:hover:bg-red-900/50 transition-colors w-fit">Retry</button>
+            </div>
+          ) : loading ? (
             <div className="col-span-full text-center text-gray-500 dark:text-white/50 py-20 bg-gray-50 dark:bg-white/5 border border-gray-200 dark:border-white/10 rounded-[24px]">Loading...</div>
           ) : processedDocuments.length === 0 ? (
              <div className="col-span-full text-center text-gray-500 dark:text-white/50 py-20 border border-gray-200 dark:border-white/10 rounded-[24px] bg-gray-50 dark:bg-white/5">
                {activeTab === "bookmarked" ? "Your wishlist is empty." : "No documents found."}
              </div>
-          ) : processedDocuments.map((document: any, index: number) => (
+          ) : processedDocuments.map((document, index) => (
             <Link href={`/pdf/${document.id}`} key={`library-${activeTab}-${document.id}`} className="block">
               <article className="bg-white dark:bg-[#111111] group rounded-[8px] overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lg border border-gray-200 dark:border-white/10">
                 <div
@@ -242,7 +271,12 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
                     <p className="font-bold text-[12px] uppercase tracking-wide text-[#5ce1aa]">
                       {document.eyebrow}
                     </p>
-                    <BookmarkButton documentId={document.id} title={document.title} />
+                    <BookmarkButton
+                      documentId={document.id}
+                      title={document.title}
+                      initialBookmarked={bookmarkIds.has(document.id)}
+                      onBookmarkChange={handleBookmarkChange}
+                    />
                   </div>
                   <h4 className="text-[17px] font-bold leading-tight tracking-tight text-gray-900 dark:text-white line-clamp-2">
                     {document.title}
@@ -267,10 +301,10 @@ function HomepageLibraryContent({ initialDocuments, categories = [] }: { initial
   );
 }
 
-export function HomepageLibrary({ initialDocuments, categories = [] }: { initialDocuments: DisplayDocument[], categories?: any[] }) {
+export function HomepageLibrary({ initialDocuments, categories = [], apiAvailable = true }: { initialDocuments: DisplayDocument[], categories?: Category[], apiAvailable?: boolean }) {
   return (
     <Suspense fallback={<div className="animate-pulse h-[500px] w-full rounded-[24px] bg-gray-100 dark:bg-white/5 mt-8" />}>
-      <HomepageLibraryContent initialDocuments={initialDocuments} categories={categories} />
+      <HomepageLibraryContent initialDocuments={initialDocuments} categories={categories} apiAvailable={apiAvailable} />
     </Suspense>
   );
 }

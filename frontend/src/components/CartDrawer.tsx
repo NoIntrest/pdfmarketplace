@@ -4,6 +4,24 @@ import React, { useEffect, useState } from "react";
 import { useCart } from "../app/context/CartContext";
 import { useAuth } from "../app/context/AuthContext";
 import { useRouter } from "next/navigation";
+import { apiFetch, authHeaders } from "../lib/api";
+import { APP_FULL_NAME } from "../lib/config";
+import type { RazorpayFailureResponse, RazorpaySuccessResponse } from "../lib/types";
+
+declare global {
+  interface Window {
+    Razorpay?: new (options: Record<string, unknown>) => {
+      on: (event: "payment.failed", handler: (response: RazorpayFailureResponse) => void) => void;
+      open: () => void;
+    };
+  }
+}
+
+type CheckoutOrder = {
+  amount: number;
+  currency: string;
+  order_id: string;
+};
 
 export function CartDrawer() {
   const { items, isCartOpen, setIsCartOpen, removeFromCart, total, clearCart } = useCart();
@@ -28,60 +46,49 @@ export function CartDrawer() {
 
     try {
       setIsProcessing(true);
+      const checkoutItems = items.filter(item => item.price > 0);
       
-      const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
+      if (checkoutItems.length === 0) {
+        clearCart();
+        setIsCartOpen(false);
+        alert("Free items processed. Check your library.");
+        router.push("/library");
+        setIsProcessing(false);
+        return;
+      }
       
-      // 1. Create order on backend
-      const orderRes = await fetch(`${API_BASE_URL}/flow/start`, {
+      const orderData = await apiFetch<CheckoutOrder>("/flow/start", {
         method: "POST",
         headers: { 
           "Content-Type": "application/json",
-          "Authorization": `Bearer ${token}`
+          ...authHeaders(token),
         },
-        body: JSON.stringify({ items: items.map(item => ({ id: item.id })) })
+        body: JSON.stringify({ items: checkoutItems.map(item => ({ id: item.id })) })
       });
-      
-      if (!orderRes.ok) {
-        const text = await orderRes.text().catch(() => "failed to read body");
-        let detail = "";
-        try {
-          const parsed = JSON.parse(text);
-          detail = parsed.detail || JSON.stringify(parsed);
-        } catch (e) {
-          detail = text.substring(0, 50);
-        }
-        throw new Error(detail || `Failed to create order (${orderRes.status})`);
-      }
-      
-      const orderData = await orderRes.json();
-      
-      // 2. Initialize Razorpay
+
       const options = {
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
         amount: orderData.amount,
         currency: orderData.currency,
-        name: "Premium PDF Marketplace",
+        name: APP_FULL_NAME,
         description: "Purchase of PDF Documents",
         order_id: orderData.order_id,
-        handler: async function (response: any) {
-          // 3. Verify signature on backend
+        handler: async function (response: RazorpaySuccessResponse) {
           try {
-            const verifyRes = await fetch(`${API_BASE_URL}/flow/verify`, {
+            await apiFetch<unknown>("/flow/verify", {
               method: "POST",
               headers: { 
                 "Content-Type": "application/json",
-                "Authorization": `Bearer ${token}`
+                ...authHeaders(token),
               },
               body: JSON.stringify({
                 razorpay_payment_id: response.razorpay_payment_id,
                 razorpay_order_id: response.razorpay_order_id,
                 razorpay_signature: response.razorpay_signature,
-                items: items.map(item => ({ id: item.id }))
+                items: checkoutItems.map(item => ({ id: item.id }))
               })
             });
-            
-            if (!verifyRes.ok) throw new Error("Payment verification failed");
-            
+
             clearCart();
             setIsCartOpen(false);
             alert("Payment successful! Your PDFs are now available in your library.");
@@ -100,20 +107,19 @@ export function CartDrawer() {
         }
       };
       
-      // @ts-ignore
-      if (typeof window.Razorpay === "undefined") {
+      if (!window.Razorpay) {
         throw new Error("Payment gateway is still loading or failed to load. Please wait a moment and try again.");
       }
       
-      // @ts-ignore
       const rzp = new window.Razorpay(options);
-      rzp.on('payment.failed', function (response: any) {
-        alert("Payment failed: " + response.error.description);
+      rzp.on("payment.failed", function (response) {
+        alert("Payment failed: " + (response.error.description || "Please try again."));
       });
       rzp.open();
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      alert(`Checkout failed: ${error.message || "Please try again."}`);
+      const message = error instanceof Error ? error.message : "Please try again.";
+      alert(`Checkout failed: ${message}`);
     } finally {
       setIsProcessing(false);
     }

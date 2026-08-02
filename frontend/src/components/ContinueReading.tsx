@@ -3,13 +3,8 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "../app/context/AuthContext";
-
-interface Pdf {
-  id: string;
-  title: string;
-  description: string;
-  coverImageUrl?: string;
-}
+import { apiFetch, authHeaders } from "../lib/api";
+import type { Pdf } from "../lib/types";
 
 function coverStyle(index: number) {
   const backgrounds = [
@@ -30,16 +25,10 @@ export function ContinueReading() {
     if (user && token) {
       const fetchPurchases = async () => {
         try {
-          const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-          const res = await fetch(`${API_BASE_URL}/users/library`, {
-            headers: {
-              "Authorization": `Bearer ${token}`
-            }
+          const data = await apiFetch<Pdf[]>("/users/library", {
+            headers: authHeaders(token),
           });
-          if (res.ok) {
-            const data = await res.json();
-            setPurchases(data);
-          }
+          setPurchases(data);
         } catch (error) {
           console.error("Error fetching continue reading:", error);
         } finally {
@@ -66,7 +55,7 @@ export function ContinueReading() {
       <div>
         <h3 className="text-[22px] font-bold tracking-tight text-gray-900 dark:text-white">Continue Reading</h3>
         <div className="mt-6 rounded-[20px] bg-gray-50 dark:bg-[#111111] p-6 border border-gray-200 dark:border-white/10 text-gray-500 dark:text-white/50 font-medium text-sm">
-          You haven't purchased any documents yet.
+          You haven&apos;t purchased any documents yet.
         </div>
       </div>
     );

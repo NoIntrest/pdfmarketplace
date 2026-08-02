@@ -1,4 +1,5 @@
 "use client";
+import { API_BASE_URL } from "@/lib/config";
 
 import React, { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -27,7 +28,6 @@ export default function ProfilePage() {
     
     if (user) {
       setName(user.name || "");
-      // @ts-ignore
       setUsername(user.username || "");
     }
   }, [user, token, loading, router]);
@@ -38,7 +38,7 @@ export default function ProfilePage() {
     setMessage({ text: "", type: "" });
     
     try {
-      const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
+
       const res = await fetch(`${API_BASE_URL}/users/profile`, {
         method: "PUT",
         headers: {

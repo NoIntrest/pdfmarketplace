@@ -6,6 +6,7 @@ import { ThemeProvider } from "../components/ThemeProvider";
 import { CartProvider } from "./context/CartContext";
 import { CartDrawer } from "../components/CartDrawer";
 import Script from "next/script";
+import { APP_FULL_NAME } from "../lib/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,7 +19,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "TT PDF Marketplace",
+  title: APP_FULL_NAME,
   description: "Browse premium PDF playbooks, templates, and curated digital resources.",
 };
 

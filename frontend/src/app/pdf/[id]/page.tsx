@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackButton from "../../../components/BackButton";
 
-const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
+import { API_BASE_URL } from "@/lib/config";
 
 type Pdf = {
   id: string;
@@ -73,7 +73,7 @@ export default async function PdfDetailPage({ params }: { params: Promise<{ id: 
                 {document.description ? (
                   <p>{document.description}</p>
                 ) : (
-                  <p>A premium document engineered for clarity and high-performance digital reading.</p>
+                  <p>A high-quality document engineered for clarity and high-performance digital reading.</p>
                 )}
               </div>
             </div>
@@ -91,13 +91,6 @@ export default async function PdfDetailPage({ params }: { params: Promise<{ id: 
               </h1>
 
               <div className="mt-6 flex flex-col gap-4 border-y border-gray-200 dark:border-white/10 py-6">
-                <div className="flex items-center justify-between font-bold text-[12px] uppercase tracking-[0.1em] text-gray-500 dark:text-white/50">
-                  <span>Author</span>
-                  <span className="flex items-center gap-2 text-gray-900 dark:text-white">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#5ce1aa]" />
-                    Verified Author
-                  </span>
-                </div>
 
                 <div className="flex items-center justify-between font-bold text-[12px] uppercase tracking-[0.1em] text-gray-500 dark:text-white/50">
                   <span>Format</span>

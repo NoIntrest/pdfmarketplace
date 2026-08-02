@@ -2,11 +2,13 @@
 
 import { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useAuth } from "../app/context/AuthContext";
 import { useCart } from "../app/context/CartContext";
-import { CartDrawer } from "./CartDrawer";
+import { apiFetch } from "../lib/api";
+import { APP_NAME } from "../lib/config";
+import type { Category } from "../lib/types";
 
 export function Navbar() {
   return (
@@ -19,7 +21,6 @@ export function Navbar() {
 function NavbarContent() {
   const { user, logout } = useAuth();
   const { items, setIsCartOpen } = useCart();
-  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -40,17 +41,13 @@ function NavbarContent() {
     }
   };
 
-  const [categories, setCategories] = useState<{id: string, name: string, slug: string}[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   useEffect(() => {
     const fetchCategories = async () => {
       try {
-        const API_BASE_URL = "https://pdfmarketplace-backend.vercel.app/api/v1";
-        const res = await fetch(`${API_BASE_URL}/pdfs/categories`);
-        if (res.ok) {
-          const data = await res.json();
-          setCategories(data);
-        }
+        const data = await apiFetch<Category[]>("/pdfs/categories");
+        setCategories(data);
       } catch (error) {
         console.error("Failed to fetch categories:", error);
       }
@@ -69,7 +66,7 @@ function NavbarContent() {
             <div className="h-3 w-3 bg-white rounded-full absolute bottom-1 right-1"></div>
             <div className="h-2 w-2 bg-white rounded-full absolute top-1.5 left-1.5"></div>
           </div>
-          <span className="tracking-tighter">TT</span>
+          <span className="tracking-tighter">{APP_NAME}</span>
         </Link>
         
         {/* Center: Search Bar (Desktop & Mobile) */}
@@ -170,8 +167,6 @@ function NavbarContent() {
           ))}
         </div>
       </div>
-
-      <CartDrawer />
 
       {/* Mobile Menu */}
       {isMobileMenuOpen && (
