@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { useState, useEffect, Suspense, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useTheme } from "next-themes";
@@ -18,6 +18,8 @@ export function Navbar() {
   );
 }
 
+const emptySubscribe = () => () => {};
+
 function NavbarContent() {
   const { user, logout } = useAuth();
   const { items, setIsCartOpen } = useCart();
@@ -26,11 +28,7 @@ function NavbarContent() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState(searchParams?.get("q") || "");
   const { theme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

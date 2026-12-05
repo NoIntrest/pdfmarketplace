@@ -1,6 +1,5 @@
 import { Navbar } from "../../../components/Navbar";
 import { AddToCartButton } from "../../../components/AddToCartButton";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import BackButton from "../../../components/BackButton";
 
@@ -34,7 +33,7 @@ export default async function PdfDetailPage({ params }: { params: Promise<{ id: 
   let document;
   try {
     document = await getPdfDetails(id);
-  } catch (error) {
+  } catch {
     notFound();
   }
 

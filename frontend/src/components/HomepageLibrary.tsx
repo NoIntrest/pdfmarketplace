@@ -50,46 +50,50 @@ function HomepageLibraryContent({ initialDocuments, categories = [], apiAvailabl
   const searchQuery = searchParams?.get("q") || "";
   
   const [activeTab, setActiveTab] = useState<"all" | "bookmarked">("all");
-  const [activeCategory, setActiveCategory] = useState<string>("all-documents");
-  const [bookmarks, setBookmarks] = useState<DisplayDocument[]>([]);
-  const [bookmarkIds, setBookmarkIds] = useState<Set<string>>(new Set());
-  const [loading, setLoading] = useState(false);
+  const urlCategory = searchParams?.get("category") || "all-documents";
+  const [categoryOverride, setCategoryOverride] = useState<{ urlCategory: string; value: string } | null>(null);
+  const activeCategory =
+    categoryOverride && categoryOverride.urlCategory === urlCategory
+      ? categoryOverride.value
+      : urlCategory;
+
+  const [savedData, setSavedData] = useState<{
+    token: string;
+    docs: DisplayDocument[];
+    ids: Set<string>;
+  } | null>(null);
   const [sortOrder, setSortOrder] = useState<"newest" | "a-z" | "z-a" | "price-low" | "price-high">("newest");
   const [filterMode, setFilterMode] = useState<"all" | "free" | "paid">("all");
 
-  useEffect(() => {
-    const catParam = searchParams?.get("category");
-    if (catParam) {
-      setActiveCategory(catParam);
-    } else {
-      setActiveCategory("all-documents");
-    }
-  }, [searchParams]);
+  const bookmarks = user && token && savedData?.token === token ? savedData.docs : [];
+  const bookmarkIds = user && token && savedData?.token === token ? savedData.ids : new Set<string>();
+  const loading = activeTab === "bookmarked" && Boolean(user && token) && savedData?.token !== token;
 
   useEffect(() => {
-    if (!user || !token) {
-      setBookmarks([]);
-      setBookmarkIds(new Set());
-      return;
-    }
+    if (!user || !token) return;
 
     let cancelled = false;
-    setLoading(activeTab === "bookmarked");
-
     apiFetch<DisplayDocument[]>("/users/saved", {
       headers: authHeaders(token),
     })
       .then((data) => {
         if (cancelled) return;
-        setBookmarks(data.map((pdf) => ({
-          ...pdf,
-          eyebrow: "Saved Document",
-        })));
-        setBookmarkIds(new Set(data.map((pdf) => pdf.id)));
+        setSavedData({
+          token,
+          docs: data.map((pdf) => ({
+            ...pdf,
+            eyebrow: "Saved Document",
+          })),
+          ids: new Set(data.map((pdf) => pdf.id)),
+        });
       })
-      .catch(console.error)
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+      .catch((err) => {
+        console.error(err);
+        if (!cancelled) {
+          setSavedData((prev) =>
+            prev?.token === token ? prev : { token, docs: [], ids: new Set() }
+          );
+        }
       });
 
     return () => {
@@ -98,19 +102,22 @@ function HomepageLibraryContent({ initialDocuments, categories = [], apiAvailabl
   }, [activeTab, user, token]);
 
   const handleBookmarkChange = (documentId: string, isBookmarked: boolean) => {
-    setBookmarkIds((current) => {
-      const next = new Set(current);
+    if (!token) return;
+    setSavedData((current) => {
+      const baseDocs = current?.token === token ? current.docs : [];
+      const baseIds = current?.token === token ? current.ids : new Set<string>();
+      const nextIds = new Set(baseIds);
       if (isBookmarked) {
-        next.add(documentId);
+        nextIds.add(documentId);
       } else {
-        next.delete(documentId);
+        nextIds.delete(documentId);
       }
-      return next;
+      return {
+        token,
+        docs: isBookmarked ? baseDocs : baseDocs.filter((document) => document.id !== documentId),
+        ids: nextIds,
+      };
     });
-
-    if (!isBookmarked) {
-      setBookmarks((current) => current.filter((document) => document.id !== documentId));
-    }
   };
 
   const baseDocuments = activeTab === "bookmarked" ? bookmarks : initialDocuments;
@@ -183,7 +190,7 @@ function HomepageLibraryContent({ initialDocuments, categories = [], apiAvailabl
               <div className="relative">
                 <select
                   value={activeCategory}
-                  onChange={(e) => setActiveCategory(e.target.value)}
+                  onChange={(e) => setCategoryOverride({ urlCategory, value: e.target.value })}
                   className="appearance-none flex items-center gap-2 rounded-full border border-gray-300 dark:border-white/20 bg-white dark:bg-[#1a1a1a] text-gray-900 dark:text-white pl-10 pr-8 py-2.5 transition-all hover:border-gray-400 dark:hover:border-white/40 focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] cursor-pointer max-w-[160px] truncate"
                 >
                   <option value="all-documents">All Categories</option>

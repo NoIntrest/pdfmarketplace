@@ -19,27 +19,36 @@ function coverStyle(index: number) {
 export function ContinueReading() {
   const { user, token, loading } = useAuth();
   const [purchases, setPurchases] = useState<Pdf[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [loadedKey, setLoadedKey] = useState<string | null>(null);
+  const requestKey = user && token ? `${user.id}:${token}` : null;
+  const isLoading = loading || (Boolean(requestKey) && loadedKey !== requestKey);
 
   useEffect(() => {
-    if (user && token) {
-      const fetchPurchases = async () => {
-        try {
-          const data = await apiFetch<Pdf[]>("/users/library", {
-            headers: authHeaders(token),
-          });
+    if (!requestKey || !token) return;
+
+    let cancelled = false;
+    const fetchPurchases = async () => {
+      try {
+        const data = await apiFetch<Pdf[]>("/users/library", {
+          headers: authHeaders(token),
+        });
+        if (!cancelled) {
           setPurchases(data);
-        } catch (error) {
-          console.error("Error fetching continue reading:", error);
-        } finally {
-          setIsLoading(false);
         }
-      };
-      fetchPurchases();
-    } else if (!loading) {
-      setIsLoading(false);
-    }
-  }, [user, token, loading]);
+      } catch (error) {
+        console.error("Error fetching continue reading:", error);
+      } finally {
+        if (!cancelled) {
+          setLoadedKey(requestKey);
+        }
+      }
+    };
+    fetchPurchases();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestKey, token]);
 
   if (isLoading || loading) {
     return (

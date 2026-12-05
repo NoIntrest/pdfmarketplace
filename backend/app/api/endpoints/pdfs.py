@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status, UploadFile, File, Form
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 import uuid
 from sqlalchemy import or_
 from sqlalchemy.exc import IntegrityError
@@ -8,7 +8,7 @@ from typing import List
 from pydantic import BaseModel
 
 from app.db.database import get_db
-from app.db.models import PDF, Category, User, Purchase, PdfStatusEnum
+from app.db.models import Bookmark, PDF, Category, User, Purchase, PdfStatusEnum
 from app.schemas.pdf import PDFCreate, PDFResponse, PDFUpdate
 from app.schemas.category import CategoryCreate, CategoryResponse
 from app.api.dependencies import get_current_admin, get_current_user
@@ -227,7 +227,11 @@ async def delete_pdf(pdf_id: str, db: AsyncSession = Depends(get_db), current_ad
     except Exception as e:
         print(f"Warning: Failed to delete files from storage: {e}")
         
-    # 3. Delete Purchases to prevent IntegrityError
+    # 3. Delete Bookmarks and Purchases to prevent IntegrityError
+    bookmarks_result = await db.execute(select(Bookmark).filter(Bookmark.pdfId == pdf_id))
+    for bookmark in bookmarks_result.scalars().all():
+        await db.delete(bookmark)
+
     purchases_result = await db.execute(select(Purchase).filter(Purchase.pdfId == pdf_id))
     purchases = purchases_result.scalars().all()
     for purchase in purchases:
@@ -242,4 +246,3 @@ async def delete_pdf(pdf_id: str, db: AsyncSession = Depends(get_db), current_ad
         await db.rollback()
         raise HTTPException(status_code=500, detail="Failed to delete PDF due to database constraints") from exc
     return None
-# Trigger reload

@@ -17,37 +17,35 @@ export function BookmarkButton({
   onBookmarkChange?: (documentId: string, isBookmarked: boolean) => void;
 }) {
   const { user, token, loading } = useAuth();
-  const [isBookmarked, setIsBookmarked] = useState(initialBookmarked ?? false);
-  const [isLoading, setIsLoading] = useState(initialBookmarked === undefined);
+  const [fetchedBookmarked, setFetchedBookmarked] = useState(false);
+  const [overrideBookmarked, setOverrideBookmarked] = useState<boolean | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  const isBookmarked =
+    initialBookmarked !== undefined
+      ? initialBookmarked
+      : (overrideBookmarked ?? fetchedBookmarked);
 
   useEffect(() => {
-    if (initialBookmarked !== undefined) {
-      setIsBookmarked(initialBookmarked);
-      setIsLoading(false);
-    }
-  }, [initialBookmarked]);
+    if (initialBookmarked !== undefined || !user || !token) return;
 
-  useEffect(() => {
-    if (initialBookmarked !== undefined) return;
-
-    if (user && token) {
-      const fetchBookmarks = async () => {
-        try {
-          const data = await apiFetch<Pdf[]>("/users/saved", {
-            headers: authHeaders(token),
-          });
-          setIsBookmarked(data.some((bookmark) => bookmark.id === documentId));
-        } catch (error) {
-          console.error("Error fetching bookmarks:", error);
-        } finally {
-          setIsLoading(false);
+    let cancelled = false;
+    apiFetch<Pdf[]>("/users/saved", {
+      headers: authHeaders(token),
+    })
+      .then((data) => {
+        if (!cancelled) {
+          setFetchedBookmarked(data.some((bookmark) => bookmark.id === documentId));
         }
-      };
-      fetchBookmarks();
-    } else if (!loading) {
-      setIsLoading(false);
-    }
-  }, [initialBookmarked, user, token, loading, documentId]);
+      })
+      .catch((error) => {
+        console.error("Error fetching bookmarks:", error);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [initialBookmarked, user, token, documentId]);
 
   const toggleBookmark = async (e: React.MouseEvent) => {
     e.preventDefault(); // Prevent navigating if wrapped in a link
@@ -66,14 +64,14 @@ export function BookmarkButton({
           method: "DELETE",
           headers: authHeaders(token),
         });
-        setIsBookmarked(false);
+        if (initialBookmarked === undefined) setOverrideBookmarked(false);
         onBookmarkChange?.(documentId, false);
       } else {
         await apiFetch<unknown>(`/users/saved/${documentId}`, {
           method: "POST",
           headers: authHeaders(token),
         });
-        setIsBookmarked(true);
+        if (initialBookmarked === undefined) setOverrideBookmarked(true);
         onBookmarkChange?.(documentId, true);
       }
     } catch (error) {

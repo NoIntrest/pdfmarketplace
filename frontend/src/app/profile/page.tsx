@@ -1,34 +1,31 @@
 "use client";
 import { API_BASE_URL } from "@/lib/config";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useSyncExternalStore } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useRouter } from "next/navigation";
-import { useTheme } from "next-themes";
 import Link from "next/link";
 import { Navbar } from "../../components/Navbar";
 import BackButton from "../../components/BackButton";
 
+const emptySubscribe = () => () => {};
+
 export default function ProfilePage() {
   const { user, token, loading } = useAuth();
   const router = useRouter();
-  const { theme, setTheme } = useTheme();
   
-  const [name, setName] = useState("");
-  const [username, setUsername] = useState("");
+  const [nameInput, setNameInput] = useState<string | null>(null);
+  const [usernameInput, setUsernameInput] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [message, setMessage] = useState({ text: "", type: "" });
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+
+  const name = nameInput ?? user?.name ?? "";
+  const username = usernameInput ?? user?.username ?? "";
 
   useEffect(() => {
-    setMounted(true);
     if (!loading && (!user || !token)) {
       router.push("/login");
-    }
-    
-    if (user) {
-      setName(user.name || "");
-      setUsername(user.username || "");
     }
   }, [user, token, loading, router]);
 
@@ -56,7 +53,7 @@ export default function ProfilePage() {
       } else {
         setMessage({ text: data.detail || "Failed to update profile.", type: "error" });
       }
-    } catch (error) {
+    } catch {
       setMessage({ text: "An error occurred. Please try again.", type: "error" });
     } finally {
       setIsSaving(false);
@@ -113,7 +110,7 @@ export default function ProfilePage() {
                   id="name"
                   type="text" 
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => setNameInput(e.target.value)}
                   className="px-4 py-3 rounded-xl border border-gray-300 dark:border-white/20 bg-gray-50 dark:bg-black/50 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] transition-all"
                   placeholder="Enter your name"
                 />
@@ -125,7 +122,7 @@ export default function ProfilePage() {
                   id="username"
                   type="text" 
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(e) => setUsernameInput(e.target.value)}
                   className="px-4 py-3 rounded-xl border border-gray-300 dark:border-white/20 bg-gray-50 dark:bg-black/50 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-[#5ce1aa] transition-all"
                   placeholder="Choose a username"
                 />

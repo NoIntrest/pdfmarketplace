@@ -1,12 +1,15 @@
-from fastapi import APIRouter, Depends
-from app.db.models import User, Purchase, PDF
-from app.api.dependencies import get_current_user
-from app.db.database import get_db
-from app.schemas.pdf import PDFResponse
+import uuid
+from typing import List
+
+from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, ConfigDict, field_validator
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.future import select
-from typing import List
+
+from app.api.dependencies import get_current_user
+from app.db.database import get_db
+from app.db.models import Bookmark, PDF, Purchase, User
+from app.schemas.pdf import PDFResponse
 
 router = APIRouter()
 
@@ -72,10 +75,6 @@ async def read_users_purchases(
         .where(Purchase.userId == current_user.id)
     )
     return result.scalars().all()
-
-from fastapi import HTTPException, status
-import uuid
-from app.db.models import Bookmark
 
 @router.get("/saved", response_model=List[PDFResponse])
 async def read_users_bookmarks(

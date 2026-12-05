@@ -1,20 +1,19 @@
 from contextlib import asynccontextmanager
+import logging
+import sys
+import traceback
 
-from fastapi import FastAPI, Request, status, Depends
-from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession
-from app.db.database import get_db
+from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-import traceback
-import logging
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.api.endpoints import admin, flow, pdfs, users
 from app.core.config import settings
-from app.api.endpoints import pdfs, users, flow
-from app.db.database import init_db
+from app.db.database import get_db
 
 # Configure logging
-import sys
 logging.basicConfig(stream=sys.stdout, level=logging.ERROR)
 
 @asynccontextmanager
@@ -30,15 +29,20 @@ app = FastAPI(
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request: Request, exc: Exception):
-    import traceback
-    import sys
     print(f"Unhandled Error on {request.url}:\n{traceback.format_exc()}\n", file=sys.stderr)
-    origin = request.headers.get("origin", "https://pdfmarketplace-rho.vercel.app")
-    return JSONResponse(
-        status_code=500, 
-        content={"detail": f"Internal Server Error: {str(exc)}"},
-        headers={"Access-Control-Allow-Origin": origin, "Access-Control-Allow-Credentials": "true"}
+    request_origin = request.headers.get("origin")
+    headers = {}
+    if request_origin and request_origin in settings.BACKEND_CORS_ORIGINS:
+        headers = {
+            "Access-Control-Allow-Origin": request_origin,
+            "Access-Control-Allow-Credentials": "true",
+        }
+    detail = (
+        f"Internal Server Error: {str(exc)}"
+        if settings.ENVIRONMENT in {"development", "test"}
+        else "Internal Server Error"
     )
+    return JSONResponse(status_code=500, content={"detail": detail}, headers=headers)
 
 # Set all CORS enabled origins
 app.add_middleware(
@@ -50,7 +54,6 @@ app.add_middleware(
 )
 
 # Include Routers
-from app.api.endpoints import users, flow, pdfs, admin
 app.include_router(users.router, prefix=f"{settings.API_V1_STR}/users", tags=["users"])
 app.include_router(pdfs.router, prefix=f"{settings.API_V1_STR}/pdfs", tags=["pdfs"])
 app.include_router(flow.router, prefix=f"{settings.API_V1_STR}/flow", tags=["flow"])

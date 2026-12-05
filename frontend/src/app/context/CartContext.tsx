@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
+import React, { createContext, useContext, useState, useEffect, useSyncExternalStore } from "react";
 import { CART_STORAGE_KEY, LEGACY_CART_STORAGE_KEY } from "../../lib/config";
 
 export type CartItem = {
@@ -22,24 +22,32 @@ type CartContextType = {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
+const emptySubscribe = () => () => {};
+
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [isMounted, setIsMounted] = useState(false);
+  const isMounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   useEffect(() => {
-    setIsMounted(true);
-    const saved =
-      localStorage.getItem(CART_STORAGE_KEY) ||
-      localStorage.getItem(LEGACY_CART_STORAGE_KEY);
-    if (saved) {
-      try {
-        setItems(JSON.parse(saved));
-        localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
-      } catch (e) {
-        console.error("Failed to parse cart data", e);
+    let cancelled = false;
+    Promise.resolve().then(() => {
+      if (cancelled) return;
+      const saved =
+        localStorage.getItem(CART_STORAGE_KEY) ||
+        localStorage.getItem(LEGACY_CART_STORAGE_KEY);
+      if (saved) {
+        try {
+          setItems(JSON.parse(saved));
+          localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
+        } catch (e) {
+          console.error("Failed to parse cart data", e);
+        }
       }
-    }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {

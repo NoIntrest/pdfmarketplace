@@ -1,3 +1,4 @@
+import logging
 import razorpay
 import uuid
 from typing import List
@@ -11,6 +12,7 @@ from app.db.database import get_db
 from app.db.models import PDF, Purchase, User
 from app.api.dependencies import get_current_user
 
+logger = logging.getLogger(__name__)
 router = APIRouter()
 
 # Initialize Razorpay client
@@ -34,7 +36,7 @@ async def create_order(request: CreateOrderRequest, db: AsyncSession = Depends(g
         if not request.items:
             raise HTTPException(status_code=400, detail="Cart is empty")
 
-        pdf_ids = [item.id for item in request.items]
+        pdf_ids = list(dict.fromkeys(item.id for item in request.items))
         
         # Fetch all PDFs to verify pricing
         result = await db.execute(select(PDF).where(PDF.id.in_(pdf_ids)))
@@ -64,23 +66,21 @@ async def create_order(request: CreateOrderRequest, db: AsyncSession = Depends(g
                 "currency": razorpay_order["currency"]
             }
         except Exception as e:
-            import traceback
-            import logging
-            logging.error(f"Razorpay order create error: {traceback.format_exc()}")
+            logger.exception("Razorpay order create error")
             raise HTTPException(status_code=500, detail=f"Failed to create order: {str(e)}")
     except HTTPException:
         raise
     except Exception as e:
-        import traceback
-        import logging
-        logging.error(f"Global error: {traceback.format_exc()}")
+        logger.exception("Global error in create_order")
         raise HTTPException(status_code=500, detail=f"Internal Server Error: {str(e)}")
 
 
 @router.post("/verify")
 async def verify_signature(request: VerifySignatureRequest, db: AsyncSession = Depends(get_db), current_user: User = Depends(get_current_user)):
-    import traceback
     try:
+        if not request.items:
+            raise HTTPException(status_code=400, detail="Cart is empty")
+
         # 1. Verify Signature
         try:
             razorpay_client.utility.verify_payment_signature({
@@ -89,22 +89,20 @@ async def verify_signature(request: VerifySignatureRequest, db: AsyncSession = D
                 'razorpay_signature': request.razorpay_signature
             })
         except razorpay.errors.SignatureVerificationError as e:
-            import logging
-            logging.error(f"Signature mismatch: {str(e)}")
+            logger.error("Signature mismatch: %s", str(e))
             raise HTTPException(status_code=400, detail="Invalid payment signature")
         
         # 2. Fetch actual payment details from Razorpay to prevent amount tampering
         try:
             payment = razorpay_client.payment.fetch(request.razorpay_payment_id)
         except Exception as e:
-            import logging
-            logging.error(f"Failed to fetch payment details from Razorpay: {str(e)}")
+            logger.error("Failed to fetch payment details from Razorpay: %s", str(e))
             raise HTTPException(status_code=400, detail="Could not verify payment details with Razorpay")
 
         actual_amount_paid_paise = payment.get("amount", 0)
         
         # 3. Fetch PDFs to calculate expected amount
-        pdf_ids = [item.id for item in request.items]
+        pdf_ids = list(dict.fromkeys(item.id for item in request.items))
         result = await db.execute(select(PDF).where(PDF.id.in_(pdf_ids)))
         pdfs = result.scalars().all()
 
@@ -135,8 +133,8 @@ async def verify_signature(request: VerifySignatureRequest, db: AsyncSession = D
         await db.commit()
 
         return {"status": "success", "message": "Payment verified and purchases recorded"}
+    except HTTPException:
+        raise
     except Exception as e:
-        import traceback
-        import logging
-        logging.error(f"Error in verify_signature: {traceback.format_exc()}")
+        logger.exception("Error in verify_signature")
         raise HTTPException(status_code=500, detail=str(e))

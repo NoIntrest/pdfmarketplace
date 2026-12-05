@@ -8,9 +8,14 @@ node_modules/
 __pycache__/
 *.pyc
 *.log
+*.bak
+auth_log.txt
 logs/
+.DS_Store
+*.tsbuildinfo
+frontend/next-env.d.ts
+
 # Local test artifacts
-*.log
 test_*.pyc
 pytest_cache/
 .pytest_cache/

@@ -2,6 +2,8 @@
 import { API_BASE_URL } from "@/lib/config";
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
+import type { Pdf } from "@/lib/types";
 import { supabase } from "./supabaseClient";
 
 type User = {
@@ -31,7 +33,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
 
 
-    const fetchBackendUser = async (access_token: string, supabaseUser: any) => {
+    const fetchBackendUser = async (access_token: string, supabaseUser: SupabaseUser) => {
       try {
         const [profileRes, purchasesRes] = await Promise.all([
           fetch(`${API_BASE_URL}/users/profile`, { headers: { Authorization: `Bearer ${access_token}` } }),
@@ -42,8 +44,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         const data = await profileRes.json();
         
         if (purchasesRes && purchasesRes.ok) {
-          const purchasesData = await purchasesRes.json();
-          setPurchasedIds(purchasesData.map((p: any) => p.id));
+          const purchasesData: Pdf[] = await purchasesRes.json();
+          setPurchasedIds(purchasesData.map((p) => p.id));
         }
 
         return {
@@ -65,7 +67,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     // Get initial session
     const initializeAuth = async () => {
-      const { data: { session }, error } = await supabase.auth.getSession();
+      const { data: { session } } = await supabase.auth.getSession();
       
       if (session) {
         setToken(session.access_token);

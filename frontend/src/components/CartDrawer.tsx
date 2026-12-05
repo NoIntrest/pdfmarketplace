@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState, useSyncExternalStore } from "react";
 import { useCart } from "../app/context/CartContext";
 import { useAuth } from "../app/context/AuthContext";
 import { useRouter } from "next/navigation";
@@ -23,16 +23,14 @@ type CheckoutOrder = {
   order_id: string;
 };
 
+const emptySubscribe = () => () => {};
+
 export function CartDrawer() {
   const { items, isCartOpen, setIsCartOpen, removeFromCart, total, clearCart } = useCart();
   const { user, token } = useAuth();
   const router = useRouter();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const [isProcessing, setIsProcessing] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   if (!mounted) return null;
 

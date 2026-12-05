@@ -7,10 +7,13 @@ import { useAuth } from "../context/AuthContext";
 import { supabase } from "../context/supabaseClient";
 import BackButton from "../../components/BackButton";
 
-type Category = {
-  id: number;
-  name: string;
-  slug: string;
+import type { Category, Pdf } from "@/lib/types";
+
+type AdminStats = {
+  totalPdfsSold: number;
+  totalIncomeAllTime: number;
+  totalIncomeToday: number;
+  totalIncomeThisMonth: number;
 };
 
 export default function AdminPage() {
@@ -18,9 +21,9 @@ export default function AdminPage() {
   const router = useRouter();
   
   const [categories, setCategories] = useState<Category[]>([]);
-  const [pdfs, setPdfs] = useState<any[]>([]);
+  const [pdfs, setPdfs] = useState<Pdf[]>([]);
   const [isLoadingCats, setIsLoadingCats] = useState(true);
-  const [stats, setStats] = useState<any>(null);
+  const [stats, setStats] = useState<AdminStats | null>(null);
 
   // Category Form State
   const [catName, setCatName] = useState("");
@@ -40,7 +43,7 @@ export default function AdminPage() {
   const [pdfMessage, setPdfMessage] = useState("");
 
   // Edit PDF State
-  const [editingPdf, setEditingPdf] = useState<any>(null);
+  const [editingPdf, setEditingPdf] = useState<Pdf | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDesc, setEditDesc] = useState("");
   const [editPrice, setEditPrice] = useState("0.00");
@@ -59,7 +62,7 @@ export default function AdminPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const fetchPromises: Promise<any>[] = [
+        const fetchPromises: Promise<Response>[] = [
           fetch(`${API_BASE_URL}/pdfs/categories`),
           fetch(`${API_BASE_URL}/pdfs`)
         ];
@@ -93,7 +96,7 @@ export default function AdminPage() {
     if (!loading) {
       fetchData();
     }
-  }, [API_BASE_URL, token, loading]);
+  }, [token, loading]);
 
   if (loading || !user || user.role?.toLowerCase() !== "admin") {
     return <div className="min-h-screen flex items-center justify-center pt-24 text-gray-500 font-medium">Loading...</div>;
@@ -130,7 +133,7 @@ export default function AdminPage() {
         const err = await res.json();
         setCatMessage(`Error: ${err.detail || "Failed to create category"}`);
       }
-    } catch (e) {
+    } catch {
       setCatMessage("An error occurred");
     } finally {
       setCatLoading(false);
@@ -150,7 +153,7 @@ export default function AdminPage() {
     try {
       const pdfExt = pdfFile.name.split('.').pop();
       const pdfPath = `${crypto.randomUUID()}.${pdfExt}`;
-      const { data: pdfData, error: pdfError } = await supabase.storage
+      const { error: pdfError } = await supabase.storage
         .from('pdfs')
         .upload(pdfPath, pdfFile, {
           cacheControl: '3600',
@@ -163,7 +166,7 @@ export default function AdminPage() {
       if (pdfThumb) {
         const thumbExt = pdfThumb.name.split('.').pop();
         const thumbPath = `${crypto.randomUUID()}.${thumbExt}`;
-        const { data: thumbData, error: thumbError } = await supabase.storage
+        const { error: thumbError } = await supabase.storage
           .from('covers')
           .upload(thumbPath, pdfThumb, {
             cacheControl: '3600',
@@ -204,13 +207,13 @@ export default function AdminPage() {
       } else {
         const err = await res.json();
         const errorMessage = Array.isArray(err.detail) 
-          ? err.detail.map((d: any) => d.msg).join(", ") 
+          ? err.detail.map((d: { msg?: string }) => d.msg ?? "").join(", ") 
           : (err.detail || "Failed to upload PDF");
         setPdfMessage(`Error: ${errorMessage}`);
       }
-    } catch (e: any) {
+    } catch (e: unknown) {
       console.error("Upload error:", e);
-      setPdfMessage(e.message || "An error occurred during upload");
+      setPdfMessage(e instanceof Error ? e.message : "An error occurred during upload");
     } finally {
       setPdfLoading(false);
     }
@@ -230,12 +233,12 @@ export default function AdminPage() {
       } else {
         alert("Failed to delete PDF");
       }
-    } catch (e) {
+    } catch {
       alert("Error occurred while deleting PDF");
     }
   };
 
-  const handleEditClick = (pdf: any) => {
+  const handleEditClick = (pdf: Pdf) => {
     setEditingPdf(pdf);
     setEditTitle(pdf.title);
     setEditDesc(pdf.description || "");
@@ -246,6 +249,7 @@ export default function AdminPage() {
 
   const handleEditSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!editingPdf) return;
     setEditMessage("");
     setEditLoading(true);
 
@@ -265,14 +269,14 @@ export default function AdminPage() {
       });
 
       if (res.ok) {
-        const updatedPdf = await res.json();
+        const updatedPdf: Pdf = await res.json();
         setPdfs(pdfs.map(p => p.id === updatedPdf.id ? updatedPdf : p));
         setEditingPdf(null);
       } else {
         const err = await res.json();
         setEditMessage(err.detail || "Failed to update PDF");
       }
-    } catch (e) {
+    } catch {
       setEditMessage("An error occurred during update");
     } finally {
       setEditLoading(false);
